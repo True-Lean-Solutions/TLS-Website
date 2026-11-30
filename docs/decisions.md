@@ -1182,3 +1182,11 @@ Tali answers those questions instead. `knowledge.ts` gains an **Executive Adviso
 - **Site:** `site.guideEndpoint` now holds the deployment URL, so the tab, the card, the footer link and the gated card in the 2027 post are on.
 - **Still open:** the Privacy Policy clause for this collection.
 
+## 2026-11-30: "5 Things Our Clients Taught Us in 2026" perspective (Thanksgiving campaign)
+
+- **Added (Hemang):** the Thanksgiving campaign's blog post as a Perspectives post, `5-things-our-clients-taught-us-2026` (source: Drive file `11qw3GzFYBXJIR1o9D8m7_FeCQs2UOySc`). Dated 2026-11-26, the publish date in the document.
+- **Copy** is the document's, with two changes: its H1 is left out of the body (the page shows the title), and links to this site are relative. The "Book a free 30-minute call" link goes to `/contact/`, where the booking link is; the document sent it to the home page.
+- **Claims:** the only client fact is the stock-tracking tool broken for a year and a half and fixed within hours, which matches copy already published. "The 30-Second Read" is five sentences taken word for word from the post.
+- **Images** (imported once from the campaign's Drive folder): the 1600×900 cover is the article banner; the card thumbnail is the same image on a 3:2 canvas of its own background; the 1200×630 image is the link preview. The 1080×1080 square is for social posts and is not on the site.
+- **Two optional post fields** (schema and CMS): `metaTitle`, a search title used as written when the source gives one that differs from the headline (here "5 Lessons From Our Clients in 2026 | True Lean Solutions"), and `socialImage`, a link-preview image that replaces the cover in Open Graph tags. Posts without them behave as before.
+- **Topic:** Process Automation, as on the 2027 post. The document's tags (Thanksgiving, small business, lean thinking, process improvement) were not added to Browse by Topic.

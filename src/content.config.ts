@@ -97,6 +97,12 @@ const insights = defineCollection({
   loader: glob({ pattern: '**/*.yaml', base: './src/content/insights' }),
   schema: z.object({
     title: z.string(),
+    /**
+     * The browser and search title, when the source gives one that differs
+     * from the headline. Used whole (include the brand suffix). Falls back
+     * to the headline plus the brand.
+     */
+    metaTitle: z.string().optional(),
     /** ISO date. Sheet dates are day-first; convert before storing. */
     date: z.coerce.date(),
     category: z.enum(['perspectives', 'case-studies', 'guides', 'news']),
@@ -112,6 +118,11 @@ const insights = defineCollection({
      * Insights, Technology Strategy's list). 3:2. Falls back to `cover`.
      */
     thumbnail: z.string().optional(),
+    /**
+     * Link-preview image (Open Graph, 1200×630, PNG or JPEG). Falls back to
+     * `cover`.
+     */
+    socialImage: z.string().optional(),
     coverAlt: z.string().optional(),
     topics: z.array(z.string()).default([]),
     author: z.string().optional(),

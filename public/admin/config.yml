@@ -33,6 +33,7 @@ collections:
     sortable_fields: [date, title, category]
     fields:
       - { label: Title, name: title, widget: string, hint: 'Shows as the H1 and the browser/tab and social title.' }
+      - { label: Search title, name: metaTitle, widget: string, required: false, hint: 'Optional. Replaces the browser/tab and social title, used exactly as typed (add "| True Lean Solutions" yourself). Keep it under 60 characters.' }
       - { label: Publish date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, picker_utc: true }
       - label: Category
         name: category
@@ -48,6 +49,7 @@ collections:
       - { label: Cover image, name: cover, widget: image, required: false, hint: '16:9 works best. Used for the card and social preview.' }
       - { label: Cover alt text, name: coverAlt, widget: string, required: false, hint: 'Describe the image for screen readers and SEO.' }
       - { label: Thumbnail, name: thumbnail, widget: image, required: false, hint: '3:2 (e.g. 900x600). Shown on Insights cards, related posts and the footer. Falls back to the cover.' }
+      - { label: Link preview image, name: socialImage, widget: image, required: false, hint: '1200x630, PNG or JPEG. Shown when the post is shared. Falls back to the cover.' }
       - { label: Author, name: author, widget: string, required: false }
       - { label: Read time, name: readTime, widget: string, required: false, hint: 'e.g. "4 min read".' }
       - { label: Topics, name: topics, widget: list, required: false, hint: 'Powers "Browse by Topic". e.g. Software Development, Process Automation.' }
