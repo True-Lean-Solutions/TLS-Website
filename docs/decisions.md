@@ -1128,3 +1128,12 @@ Tali answers those questions instead. `knowledge.ts` gains an **Executive Adviso
 - This changes the 2026-09-29 note "no new image" for this fold.
 - **Position (same day, Hemang):** on desktop the model stands beside the four cards, centered on them and about as tall as the four together, and the space beside the heading is left clear. The picture had been centered on the whole section. The model's left edge is still worked out from the section's width; only its vertical place changed (it takes the center of the cards' row). Tablet and phone layouts are unchanged.
 - **Fix:** the floor's fill no longer reaches the drawing's own edge, which had shown as a faint hairline along the top while the scroll story scaled the model.
+
+## 2026-11-30: "5 Things Our Clients Taught Us in 2026" perspective (Thanksgiving campaign)
+
+- **Added (Hemang):** the Thanksgiving campaign's blog post as a Perspectives post, `5-things-our-clients-taught-us-2026` (source: Drive file `11qw3GzFYBXJIR1o9D8m7_FeCQs2UOySc`). Dated 2026-11-26, the publish date in the document.
+- **Copy** is the document's, with two changes: its H1 is left out of the body (the page shows the title), and links to this site are relative. The "Book a free 30-minute call" link goes to `/contact/`, where the booking link is; the document sent it to the home page.
+- **Claims:** the only client fact is the stock-tracking tool broken for a year and a half and fixed within hours, which matches copy already published. "The 30-Second Read" is five sentences taken word for word from the post.
+- **Images** (imported once from the campaign's Drive folder): the 1600×900 cover is the article banner; the card thumbnail is the same image on a 3:2 canvas of its own background; the 1200×630 image is the link preview. The 1080×1080 square is for social posts and is not on the site.
+- **Two optional post fields** (schema and CMS): `metaTitle`, a search title used as written when the source gives one that differs from the headline (here "5 Lessons From Our Clients in 2026 | True Lean Solutions"), and `socialImage`, a link-preview image that replaces the cover in Open Graph tags. Posts without them behave as before.
+- **Topic:** Process Automation, as on the 2027 post. The document's tags (Thanksgiving, small business, lean thinking, process improvement) were not added to Browse by Topic.

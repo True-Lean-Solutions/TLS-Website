@@ -14,7 +14,9 @@ interface Props {
 const { post, related } = Astro.props;
 const { data } = post;
 const cat = categoryMeta[data.category];
-const ogImage = data.cover ? canonicalUrl(data.cover) : undefined;
+// Link previews use the post's own preview image when it has one, else the cover.
+const previewImage = data.socialImage ?? data.cover;
+const ogImage = previewImage ? canonicalUrl(previewImage) : undefined;
 const canonical = canonicalUrl(`/insights/${post.id}/`);
 
 // BlogPosting structured data for rich results.
@@ -48,7 +50,9 @@ const outline = articleOutline(data.blocks);
 const showToc = outline.items.length > 1;
 const hasAside = data.takeaways.length > 0 || showToc;
 
-const pageTitle = [`${data.title} | True Lean Solutions`, `${data.title} | TLS`].find((t) => t.length <= 60) ?? data.title;
+// A post may carry its own search title (`metaTitle`), used as written.
+const pageTitle =
+  data.metaTitle ?? [`${data.title} | True Lean Solutions`, `${data.title} | TLS`].find((t) => t.length <= 60) ?? data.title;
 ---
 
 <BaseLayout
