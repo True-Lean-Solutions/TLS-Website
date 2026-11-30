@@ -1190,3 +1190,9 @@ Tali answers those questions instead. `knowledge.ts` gains an **Executive Adviso
 - **Images** (imported once from the campaign's Drive folder): the 1600×900 cover is the article banner; the card thumbnail is the same image on a 3:2 canvas of its own background; the 1200×630 image is the link preview. The 1080×1080 square is for social posts and is not on the site.
 - **Two optional post fields** (schema and CMS): `metaTitle`, a search title used as written when the source gives one that differs from the headline (here "5 Lessons From Our Clients in 2026 | True Lean Solutions"), and `socialImage`, a link-preview image that replaces the cover in Open Graph tags. Posts without them behave as before.
 - **Topic:** Process Automation, as on the 2027 post. The document's tags (Thanksgiving, small business, lean thinking, process improvement) were not added to Browse by Topic.
+
+## 2026-11-30: Insights cards are all the same size
+
+- **Asked (Hemang):** every card on the Insights pages should be the same size. Cards were top-aligned at their own heights, so a short excerpt made a shorter card.
+- **Now:** on the Insights page and the category pages, cards fill their row and every row is as tall as the tallest card (`grid-auto-rows: 1fr`, with the old `align-items: start` removed). The date line sits at the bottom of each card. No text is cut.
+- **Phones (one column):** each card keeps its own height, so no card carries empty space.
