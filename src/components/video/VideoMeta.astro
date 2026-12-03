@@ -1,0 +1,177 @@
+---
+/**
+ * What sits under a player in the dark panel (design 2A): collection label,
+ * title, summary, the two buttons and the share URL. The same block is used
+ * inline on a video's page and in the gallery overlay, where the script
+ * fills it (the data-meta-* hooks). Copy button: src/scripts/video/copy-link.ts.
+ */
+import Button from '../Button.astro';
+import { cta } from '../../data/site';
+
+interface Props {
+  label: string;
+  title: string;
+  summary: string;
+  canonical: string;
+  /** h1 on a video's page, h2 in the overlay. */
+  heading?: 'h1' | 'h2';
+  titleId?: string;
+}
+const { label, title, summary, canonical, heading: H = 'h2', titleId } = Astro.props;
+---
+
+<div class="vmeta" data-video-meta>
+  <p class="vmeta-label" data-meta-label>{label}</p>
+  <H class="vmeta-title" id={titleId} data-meta-title>{title}</H>
+  <p class="vmeta-summary" data-meta-summary>{summary}</p>
+  <div class="vmeta-actions">
+    <Button href={cta.primary.href} variant="primary" arrow>{cta.primary.label}</Button>
+    <button type="button" class="vmeta-pill" data-copy-link data-url={canonical} aria-label="Copy link to this video">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></svg>
+      <span><span class="vmeta-copy-long">Copy link to this video</span><span class="vmeta-copy-short">Copy link</span><span class="vmeta-copy-done">Link copied</span></span>
+    </button>
+  </div>
+  <p class="vmeta-url"><code data-meta-url>{canonical}</code></p>
+  <p class="visually-hidden" aria-live="polite" data-copy-live></p>
+</div>
+
+<style is:global>
+  /* The dark panel: a player on top, the meta block under it. */
+  .vpanel {
+    overflow: hidden;
+    border: 1px solid var(--vg-panel-line, transparent);
+    border-radius: 20px;
+    background: var(--vg-panel, #0d0d0d);
+    box-shadow: var(--vg-rim, none);
+    color: #fff;
+  }
+  .vg .vpanel .vplayer {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .vg .vpanel[data-format='short'] .vplayer {
+    aspect-ratio: 9 / 16;
+  }
+
+  .vmeta {
+    padding: 22px 28px 26px;
+  }
+  .vmeta-label {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red-on-dark);
+  }
+  .vg .vmeta-title {
+    margin-top: 8px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: 0;
+    color: #fff;
+  }
+  .vmeta-summary {
+    margin-top: 8px;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--muted-on-dark);
+  }
+  .vmeta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 16px;
+  }
+  .vmeta-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.9rem 1.5rem;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      border-color var(--ix-fast) ease,
+      background-color var(--ix-fast) ease;
+  }
+  .vmeta-pill:is(:hover, :focus-visible) {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .vmeta :is(.btn, .vmeta-pill):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  /* The label: in full from 480px, "Copy link" below it, "Link copied" for a moment after copying. The
+     accessible name is always the full label. */
+  .vmeta-copy-short,
+  .vmeta-copy-done,
+  .vmeta-pill[data-copied] .vmeta-copy-long {
+    display: none;
+  }
+  .vmeta-pill[data-copied] .vmeta-copy-done {
+    display: inline;
+  }
+  .vmeta-url {
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: var(--muted-on-dark-2);
+    overflow-wrap: anywhere;
+  }
+  .vmeta-url code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* A short's panel is narrow: its two buttons stack, full width. */
+  .vpanel[data-format='short'] .vmeta {
+    padding-inline: 16px;
+  }
+  .vpanel[data-format='short'] .vmeta-actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+  /* Phones: the short label and tighter buttons, so both sit in one row.
+     "Link copied" is wider than "Copy link": without the icon it fits the
+     width the script holds the button at. */
+  @media (max-width: 479.98px) {
+    .vmeta,
+    .vpanel[data-format='short'] .vmeta {
+      padding: 18px 12px 22px;
+    }
+    .vg .vmeta-title {
+      font-size: 18px;
+    }
+    .vmeta-pill:not([data-copied]) .vmeta-copy-long {
+      display: none;
+    }
+    .vmeta-pill:not([data-copied]) .vmeta-copy-short {
+      display: inline;
+    }
+    .vmeta-pill[data-copied] > svg {
+      display: none;
+    }
+    .vmeta-actions {
+      gap: 8px;
+    }
+    .vg .vmeta-actions > :is(.btn, .vmeta-pill) {
+      font-size: 14px;
+    }
+    .vg .vmeta-actions > .btn {
+      padding-inline: 13px;
+    }
+    .vg .vmeta-actions > .vmeta-pill {
+      padding-inline: 12px;
+    }
+  }
+</style>

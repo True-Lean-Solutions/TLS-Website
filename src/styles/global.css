@@ -376,3 +376,12 @@ main > .section-alt:last-child {
     scroll-behavior: auto !important;
   }
 }
+
+/* While a video plays inline (src/scripts/video/player.ts sets the class),
+   Tali's launcher and bubble and the field-guide card step aside, and come
+   back when the video ends or is removed (TLS media brief §1.5). The same
+   while the gallery overlay is open (video-gallery.ts sets .video-open). An open Tali
+   chat panel stays: the visitor opened it. */
+body:is(.video-playing, .video-open) :is(.tali-launcher, .tali-nudge, .guide-prompt) {
+  display: none !important;
+}

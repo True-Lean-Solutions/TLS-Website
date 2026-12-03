@@ -1196,3 +1196,61 @@ Tali answers those questions instead. `knowledge.ts` gains an **Executive Adviso
 - **Asked (Hemang):** every card on the Insights pages should be the same size. Cards were top-aligned at their own heights, so a short excerpt made a shorter card.
 - **Now:** on the Insights page and the category pages, cards fill their row and every row is as tall as the tallest card (`grid-auto-rows: 1fr`, with the old `align-items: start` removed). The date line sits at the bottom of each card. No text is cut.
 - **Phones (one column):** each card keeps its own height, so no card carries empty space.
+
+## 2026-12-03: The Video Theater (Insights › Videos)
+
+- **Built from:** Hemang's media brief, `TLS_MEDIA_SECTION_MEGA_PROMPT.md` (2026-12-03). Its 17 video entries are in `src/content/videos/`, frontmatter and transcripts verbatim from the brief's Appendix A. No mock-up exists for these pages; the layout is the brief's own (§3), built with the existing tokens plus a few dark-surface tokens added to `tokens.css`.
+- **Routes:** `/insights/videos/` (the theater) and one page per live video, `/insights/videos/<slug>/`, from one file, `src/pages/insights/videos/[...slug].astro`. `?p=<playlist>` preselects a problem.
+- **Live or pending:** an entry is live when `draft` is false and `youtubeId` is a valid 11-character ID. Pending entries are hidden everywhere (theater, nav, footer, home band, solution slots, case-study players, sitemap) and listed in one build warning. With nothing live there is no `/insights/videos/` page and no "Videos" link anywhere, and no page loads any video script.
+- **Validation:** `getVideoLibrary()` in `src/data/videos.ts` fails the build on the brief's §2.4 rules (more than one featured entry, a featured short, a missing or duplicate `methodStep`, an entry that would appear nowhere, a bad `youtubeId`, an unknown solution slug or case study, two entries in one playlist with the same `order`). Each rule was tested by breaking it and building.
+- **Privacy and weight:** posters are HTML/CSS (no thumbnail requests). The `youtube-nocookie.com` player loads only after a click, one iframe at most per page, captions on by default. A video's own page starts it muted with an "Unmute" button, unless the visitor prefers reduced motion. No video files are ever committed (`.gitignore` blocks `*.mp4`, `*.mov`, `*.webm`, `*.m4v`).
+- **While a video plays,** Tali's launcher and the field-guide tab hide (`body.video-playing`). The guide offer never appears on `/insights/videos/` pages.
+- **Solution pages:** each has a `SolutionVideo` slot that shows the first live explainer naming that solution. On pages without a "How It Works" section (the brief's suggested spot) the slot sits just before the first content section after the overview. Five of the ten pages have no video in Appendix A, so their slot renders nothing.
+- **Nav accent:** "Videos" uses the blue accent in the Insights menu, after Case Studies.
+- **Link previews (temporary):** the brief asks for a generated 1200×630 image per video when no thumbnail is supplied. That needs a new dependency (satori + resvg), which has not been approved, so a video without `public/og/videos/<slug>.jpg` uses the site's default preview image and the build warns.
+- **No analytics** on plays; the site has no analytics.
+
+## 2026-12-03: The Video Theater is live
+
+- **All 17 videos are live.** Each is Public on the TLS YouTube channel, published 2026-12-03. Their `youtubeId` and `publishedAt` are set; no other Appendix A content changed. The pending-entry logic stays as it is for future videos.
+- **No generated link-preview images.** Every video has a supplied 1280×720 thumbnail at `public/og/videos/<slug>.jpg`, used as-is for `og:image`, `twitter:image` and the VideoObject `thumbnailUrl`. satori and resvg were not added. A future video without a thumbnail still falls back to the site default, with a build warning.
+- **No forced captions on shorts.** Shorts have captions burned into the picture and no caption track on YouTube, so their embed leaves out `cc_load_policy=1`; forcing it would show captions twice. Films keep it.
+
+## 2026-12-03: Video Theater final fixes
+
+- **Corrected thumbnails.** The 17 files in `public/og/videos/` were replaced with versions whose tagline reads "LEAN THINKING. REAL RESULTS." The first set had no full stop after THINKING. Names and size (1280×720) are unchanged.
+- **Field-guide tab hidden state.** While hidden, the tab stayed laid out, invisible, at the bottom-left of every page: `.guide-prompt[data-state='teaser'] { display: flex }` cancelled `.guide-prompt[hidden] { display: none }`, so it still caught clicks and stayed in the tab order. The teaser rule now applies only `:not([hidden])`; the hidden rule adds `visibility: hidden` and `pointer-events: none`; and the card is `inert` whenever it is hidden (from page load, and from the moment it starts to hide). Showing it undoes all of this. Its look, timing and playback behavior are unchanged. Checked on `/`, `/insights/videos/` and `/services/software/`.
+- **Automatic captions removed from the shorts on YouTube.** YouTube had generated captions for the four shorts and showed them over the burned-in ones, whatever the embed parameters (`cc_load_policy=0` didn't stop it). They were deleted in YouTube Studio. For every future short, delete them after upload: YouTube Studio → Languages → Details → Automatic subtitles → Delete → Update.
+
+## 2026-12-03: Video Theater matches approved design 2B
+
+- **Changed to match design 2B:** the caption-size title under the player with tighter spacing, a two-column closing band without the separate email link, Tali's launcher only (no automatic bubbles) on `/insights/videos/` pages, and the method cards revealed as one row with no per-card stagger or column drift. The headline's line break is unchanged. At 375px the two buttons under the player wrap to two rows, because both full labels need about 525px.
+
+## 2026-12-03: Video pages: click to play, no autoplay
+
+- **Video pages: click to play, no autoplay.** `/insights/videos/<slug>/` and `?p=` links select the right video and show its poster, like the theater; the player loads only when the visitor clicks play (supersedes "starts it muted with an Unmute button" above). Below 480px the copy button reads "Copy link" (its accessible name stays "Copy link to this video"), so both buttons under the player fit one row at 375px.
+
+## 2026-12-03: /insights/videos/ switched from problem-led Theater (2B) to Gallery (2A)
+
+- **2026-12-03: /insights/videos/ switched from problem-led Theater (2B) to Gallery (2A).** The page is now a light gallery: intro, the featured film, a library of twelve films with a topic filter (All, Start here, Solutions, Case studies, The method; kept in `?topic=`), the four short takes and a closing card. The problem picker, the episode list, the method band and the dark closing band are gone; old `?p=` links open the page normally. The `problems` field stays in the content schema (the solution-page slots and the build checks use it).
+- **A card opens its video in an overlay** (a modal `<dialog>`), which reverses "no lightbox or modal" for this page only (Hemang). The player still loads only from that click, one at a time, and is removed on close. While it is open the address bar shows the video's own URL; close, Esc, a backdrop click or Back return to the gallery with the same filter.
+- **Video pages** keep their URL, transcript, VideoObject and canonical, restyled to match: the same dark panel inline (poster, no autoplay), the transcript collapsed, three more videos and the closing card. "More videos" takes the rest of the video's collection first and fills up to three from the library, because two collections hold fewer than four videos.
+- **One color differs from the design:** the duration on a card is `#6B6B80`, not `#8A8AA0`, which is 3.3:1 on white and fails WCAG AA for 13px text.
+
+
+## 2026-12-04: Short takes cards use self-hosted preview loops
+
+- **Short takes cards use self-hosted 6s silent preview loops; full shorts still play from YouTube.** This is the one exception to "no video files in the repo" (Hemang): twelve small files in `public/videos/previews/` (a poster, a WebM and an MP4 per short, no audio, under 600 KB each). A loop is requested only when its card is on screen, and never with reduced motion, Save-Data or a 2G connection. The same poster is the short's still on its own page before the click.
+- **Hover and focus animation on those four cards** is CSS only. Two choices differ slightly from the brief: the neighbors dim on keyboard focus through `:has(:focus-visible)` rather than `:focus-within`, so closing the player with the mouse does not leave three cards dimmed; and the summary may wrap to three lines inside its 60px, because none of the four fits one line at card width.
+
+## 2026-12-04: Film cards: hover animation and preview
+
+- **Film cards: hover animation and 5s silent preview on desktop/laptop only; phones and tablets show the static thumbnail.** The clips are self-hosted in `public/videos/previews/` next to the Short takes loops (same exception to "no video files in the repo"), inserted only after a 250 ms hover and removed on leave. Neighbors dim on keyboard focus through `:has(:focus-visible)` rather than `:focus-within`, as on the Short takes cards. The solution-page and case-study players get the lift, border, play button and preview only, since they have no thumbnail or card body.
+
+## 2026-12-04: Video pages use a dark theme
+
+- **Video pages use a scoped dark 'screening room' theme; the rest of the site stays light.** One class, `.theme-screening`, on the video pages' wrapper (`VideoShell.astro`) re-sets the tokens the video components read; no global token changes. Two hover values differ from the film-card brief because of the dark surface: the hovered title is `#FF6B6B` (`#C23636` is under 3:1 on `#1A1A24`) and the hover shadow is `rgba(0,0,0,.5)` (the `rgba(13,13,13,.18)` one cannot be seen on dark).
+
+## 2026-12-04: Glass cards on the video pages
+
+- **The cards on the dark video pages are CSS glass** (translucent fill and a lit top edge; `backdrop-filter` blur on the featured and closing cards only, 2026-12-04, after a throttled scroll test), set through the theme's tokens in `VideoShell.astro`. The liquid-glass WebGL engine was not used: it can only refract an image, video or canvas it draws itself, not scrolling page content, it is limited to 16 shapes, and it would add a script to a page that scores 100 on performance. The cards' solid colors (`#15151D`, border `#24242E`) became translucent whites that land on about the same values over the page color.

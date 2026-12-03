@@ -11,6 +11,7 @@ import ClientLogos from '../components/ClientLogos.astro';
 import ReviewReel from '../components/ReviewReel.astro';
 import CtaBand from '../components/CtaBand.astro';
 import CommonChallenges from '../components/CommonChallenges.astro';
+import HomeVideoBand from '../components/video/HomeVideoBand.astro';
 import { cta, href } from '../data/site';
 import { services } from '../data/services';
 import { testimonials } from '../data/testimonials';
@@ -174,6 +175,10 @@ const steps = [
       </div>
     </div>
   </section>
+
+  <!-- 6b. Featured film band (TLS media brief §3.4): renders only while the
+       featured video is live. -->
+  <HomeVideoBand />
 
   <!-- 7. Client proof: who we work with, then what they say. -->
   <section class="section proof">

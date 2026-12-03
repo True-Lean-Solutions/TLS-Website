@@ -9,6 +9,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SolutionHero from '../../components/SolutionHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Button from '../../components/Button.astro';
+import SolutionVideo from '../../components/video/SolutionVideo.astro';
 import { cta } from '../../data/site';
 import { moreSolutions, type Service } from '../../data/services';
 
@@ -89,6 +90,9 @@ const description = page.seo?.description ?? lede ?? `Talk to True Lean Solution
     icon={solution.icon}
     accent={solution.accent}
   />
+
+  <!-- Video slot (TLS media brief §3.5): renders only while a video is live. -->
+  <SolutionVideo solution={slug} title={plain} highlight={accent} />
 
   <CtaBand eyebrow={band.eyebrow} heading={band.heading} accent={band.accent} text={band.text}>
     <Button href={cta.primary.href} variant="primary" arrow>{page.cta}</Button>

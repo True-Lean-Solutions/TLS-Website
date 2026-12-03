@@ -2,6 +2,7 @@
 import BaseLayout from './BaseLayout.astro';
 import BlockRenderer from '../components/BlockRenderer.astro';
 import InsightCard from '../components/InsightCard.astro';
+import CaseStudyVideo from '../components/video/CaseStudyVideo.astro';
 import { site, href as withBase, canonicalUrl } from '../data/site';
 import { categoryMeta, formatDate, type Post } from '../data/insights';
 import { srcsetFor, preloadFor, dimsFor, ARTICLE_COVER_SIZES } from '../data/images';
@@ -149,6 +150,8 @@ const pageTitle =
         }
 
         <div class="main-col">
+          {/* A case study's walkthrough video, while it is live (TLS media brief §3.6). */}
+          {data.category === 'case-studies' && <CaseStudyVideo post={post.id} />}
           <div class="article-content">
             <BlockRenderer blocks={data.blocks} headingIds={outline.headingIds} />
           </div>

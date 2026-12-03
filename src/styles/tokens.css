@@ -18,6 +18,24 @@
   --border: #e2e2ee;     /* also nav text on the black header (15.1:1) */
   --border-2: #cbd5e1;
 
+  /* Dark media surfaces: the Video Theater, the homepage film band and the
+     video posters (2026-12-03, TLS media brief §6.1). Text pairs are AA:
+     --red-on-dark 7.0:1 and --muted-on-dark-2 8.3:1 on --ink. */
+  --ink-raised: #16161f;      /* raised dark surface: stage, sidebar buttons */
+  --ink-raised-2: #121219;    /* deeper raised surface: playlist rows */
+  --line-dark: #26262f;       /* dark border */
+  --line-dark-hover: #5a2a33; /* dark border, hover */
+  --selected-dark: #1f1014;   /* selected sidebar button */
+  --red-on-dark: #ff6b6b;     /* red accent text on dark */
+  --red-on-dark-label: #ff7a7a; /* small red labels on dark */
+  --light-coral: #e84040;     /* light-line motif, coral */
+  --light-blue: #3aacf0;      /* light-line motif, bright blue */
+  --royal: #2b6fd4;           /* royal blue number tints (4.8:1 on white) */
+  --card-border: #e6e6ef;
+  --muted-on-dark: #c9c9d6;
+  --muted-on-dark-2: #a9a9bc;
+  --text-3: #3e3e52;          /* muted on light, stronger than --text-2 */
+
   /* Gradients */
   --grad: linear-gradient(135deg, #d94040 0%, #873662 50%, #1288cf 100%);
   --grad-h: linear-gradient(90deg, #d94040, #1288cf);

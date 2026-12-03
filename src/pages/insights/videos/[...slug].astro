@@ -1,0 +1,74 @@
+---
+/**
+ * /insights/videos/ (the video gallery, design 2A) and /insights/videos/<slug>/
+ * (one shareable page per live video). TLS media brief §3.2, §3.3; gallery
+ * redesign 2026-12-03.
+ *
+ * Only live videos get pages. With no live video at all, no page is built
+ * here, so /insights/videos/ falls through to the site's 404.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import VideoGallery from '../../../components/video/VideoGallery.astro';
+import VideoDetail from '../../../components/video/VideoDetail.astro';
+import { canonicalUrl, site } from '../../../data/site';
+import { getVideoLibrary, ogImageFor, videoObjectSchema } from '../../../data/videos';
+
+export async function getStaticPaths() {
+  const lib = await getVideoLibrary();
+  if (lib.live.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { slug: null } },
+    ...lib.live.map((v) => ({ params: { slug: v.slug }, props: { slug: v.slug } })),
+  ];
+}
+
+interface Props {
+  slug: string | null;
+}
+const { slug } = Astro.props;
+const lib = await getVideoLibrary();
+const video = slug ? lib.bySlug.get(slug)! : null;
+
+const path = video ? video.path : '/insights/videos/';
+const title = video ? `${video.title} | ${site.name}` : `Videos | ${site.name}`;
+const description = video
+  ? video.summary
+  : `Short films on how ${site.name} turns real business problems into working software, integrations and automation.`;
+
+const crumbs = [
+  { name: 'Insights', path: '/insights/' },
+  { name: 'Videos', path: '/insights/videos/' },
+  ...(video ? [{ name: video.title, path: video.path }] : []),
+];
+
+const jsonLd = video
+  ? videoObjectSchema(video)
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: `${site.name} videos`,
+      url: canonicalUrl('/insights/videos/'),
+      numberOfItems: lib.live.length,
+      itemListElement: lib.live.map((v, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: v.canonical,
+        name: v.title,
+      })),
+    };
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  ogType={video ? 'video.other' : 'website'}
+  ogImage={video ? ogImageFor(video.slug) : undefined}
+  breadcrumbs={crumbs}
+  bodyClass="theme-screening-page"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+  </Fragment>
+  {video ? <VideoDetail lib={lib} video={video} /> : <VideoGallery lib={lib} />}
+</BaseLayout>

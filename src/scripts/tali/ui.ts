@@ -399,6 +399,9 @@ export function initTali() {
   }
 
   function showPrompt(kind: 'welcome' | 'scroll', attempt = 0) {
+    // The Video Theater and video pages: the launcher only, never a bubble
+    // over the films (approved design 2B). It still opens when clicked.
+    if (path.startsWith('/insights/videos/')) return;
     if (mode === 'chat-open' || shownThisPage[kind]) return;
     if (mode !== 'idle') {
       // The welcome is still up: the scroll prompt waits its turn.

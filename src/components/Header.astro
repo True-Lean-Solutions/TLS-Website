@@ -3,7 +3,8 @@ import Lockup from './Lockup.astro';
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import { cta, site, href as withBase } from '../data/site';
-import { primaryNav, type NavItem } from '../data/nav';
+import { primaryNav, videosMenuItem, type NavItem, type MenuItem } from '../data/nav';
+import { hasLiveVideos } from '../data/videos';
 import type { Accent } from '../data/services';
 import {
   getPublishedPosts,
@@ -17,19 +18,27 @@ const path = Astro.url.pathname;
 // The Insights menu lists only categories that have posts (so Guides and News
 // stay hidden until they do), plus Browse by Topic from post front matter.
 const posts = await getPublishedPosts();
+// "Videos" (the Video Theater) joins the menu once a video is live, right
+// after Case Studies (TLS media brief §3.1).
+const videosLive = await hasLiveVideos();
+const insightsItems: MenuItem[] = categoriesWithPosts(posts).map((c) => ({
+  label: categoryMeta[c].label,
+  href: `/insights/${c}/`,
+  description: categoryMeta[c].description,
+  icon: categoryMeta[c].icon,
+  accent: categoryMeta[c].accent,
+}));
+if (videosLive) {
+  const at = insightsItems.findIndex((i) => i.href === '/insights/case-studies/');
+  insightsItems.splice(at === -1 ? insightsItems.length : at + 1, 0, videosMenuItem);
+}
 const navItems: NavItem[] = primaryNav.map((item) =>
   item.label === 'Insights' && item.menu
     ? {
         ...item,
         menu: {
           ...item.menu,
-          items: categoriesWithPosts(posts).map((c) => ({
-            label: categoryMeta[c].label,
-            href: `/insights/${c}/`,
-            description: categoryMeta[c].description,
-            icon: categoryMeta[c].icon,
-            accent: categoryMeta[c].accent,
-          })),
+          items: insightsItems,
           topics: allTopics(posts),
         },
       }

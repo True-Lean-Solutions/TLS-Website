@@ -27,6 +27,7 @@ import { href as withBase } from '../data/site';
       data-last-day={guide.lastDay}
       data-quiet={guide.quietPaths.join(',')}
       hidden
+      inert
     >
       <canvas class="gp-glass" data-guide-glass />
       <span class="gp-rail" aria-hidden="true" />
@@ -95,8 +96,13 @@ import { href as withBase } from '../data/site';
       opacity 320ms ease,
       translate 520ms var(--ix-ease);
   }
+  /* Hidden means gone: not drawn, not clickable, not in the tab order (the
+     script also sets `inert`). State rules below use :not([hidden]) so none of
+     them can cancel this; the teaser's `display: flex` used to. */
   .guide-prompt[hidden] {
     display: none;
+    visibility: hidden;
+    pointer-events: none;
   }
   /* The content scrolls inside the card on very short screens; the glass,
      the rail and the close button stay put. */
@@ -353,7 +359,7 @@ import { href as withBase } from '../data/site';
 
   /* At rest it is a small tab, not a card: one line, nothing to read around
      and nothing that has to be closed. The card opens only when asked. */
-  .guide-prompt[data-state='teaser'] {
+  .guide-prompt[data-state='teaser']:not([hidden]) {
     display: flex;
     align-items: center;
     width: auto;
@@ -452,7 +458,11 @@ import { href as withBase } from '../data/site';
     const lastDay = new Date(`${card.dataset.lastDay}T23:59:59`).getTime();
     const expired = Number.isFinite(lastDay) && now > lastDay;
     const path = location.pathname.replace(/\/?$/, '/');
-    const quiet = (card.dataset.quiet ?? '').split(',').some((p) => p && path.endsWith(p));
+    // Never on the Video Theater or a video's page (TLS media brief §1.5).
+    const quiet =
+      (card.dataset.quiet ?? '').split(',').some((p) => p && path.endsWith(p)) || path.includes('/insights/videos/');
+    /** A video is playing (player.ts): the card stays out of the way. */
+    const watching = () => document.body.matches('.video-playing, .video-open');
 
     const shows = (): number[] => {
       try {
@@ -567,6 +577,7 @@ import { href as withBase } from '../data/site';
       if (card.dataset.state !== 'done') setState(state);
       if (visible) return;
       visible = true;
+      card.inert = false;
       card.hidden = false;
       glass?.resume();
       // Next frame, so the entrance transition runs from the hidden state.
@@ -576,6 +587,8 @@ import { href as withBase } from '../data/site';
     const hide = (remember: boolean) => {
       if (!visible) return;
       visible = false;
+      // Out of reach at once (no clicks or Tab during the fade); gone after it.
+      card.inert = true;
       card.classList.remove('is-in');
       const finish = () => {
         if (visible) return;
@@ -686,7 +699,7 @@ import { href as withBase } from '../data/site';
 
       const offer = () => {
         if (offered || visible) return;
-        if (document.hidden || taliBusy() || typing()) {
+        if (document.hidden || taliBusy() || typing() || watching()) {
           timer = window.setTimeout(offer, RETRY_MS);
           return;
         }

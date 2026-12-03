@@ -15,3 +15,11 @@ node_modules/
 Thumbs.db
 *.log
 npm-debug.log*
+# video files: playback is YouTube only, never from the repo (media brief §1)
+*.mp4
+*.mov
+*.webm
+*.m4v
+# ...except the short, silent preview loops of the Short takes cards (2026-12-04)
+!public/videos/previews/*.mp4
+!public/videos/previews/*.webm

@@ -29,6 +29,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import Button from '../../components/Button.astro';
+import SolutionVideo from '../../components/video/SolutionVideo.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import ServiceHero from '../../components/service/ServiceHero.astro';
 import OpsScene from '../../components/service/OpsScene.astro';
@@ -441,6 +442,9 @@ const outcomes: Outcome[] = [
       </Journey>
     </div>
   </section>
+
+  <!-- Video slot (TLS media brief §3.5): renders only while a video is live. -->
+  <SolutionVideo solution="managed-it" title="Reliable IT," highlight="without the firefighting." />
 
   <!-- 5. Outcomes -->
   <section class="section section-alt">

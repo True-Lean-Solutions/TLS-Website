@@ -21,6 +21,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Eyebrow from '../../components/Eyebrow.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import Button from '../../components/Button.astro';
+import SolutionVideo from '../../components/video/SolutionVideo.astro';
 import Icon from '../../components/Icon.astro';
 import DashboardMock from '../../components/DashboardMock.astro';
 import type { IconName } from '../../components/iconTypes';
@@ -721,6 +722,9 @@ const finalLine = ['Strategy', 'Data Engineering', 'Power BI', 'Governance', 'En
       <p class="da-goal" data-reveal="">The goal isn't more dashboards. <span class="accent">It's better decisions.</span></p>
     </div>
   </section>
+
+  <!-- Video slot (TLS media brief §3.5): renders only while a video is live. -->
+  <SolutionVideo solution="data-analytics" title="Turn Data Into" highlight="Better Decisions." />
 
   <!-- 6. The 95% principle -->
   <section class="da-practical">

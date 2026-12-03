@@ -21,6 +21,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Eyebrow from '../../components/Eyebrow.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import Button from '../../components/Button.astro';
+import SolutionVideo from '../../components/video/SolutionVideo.astro';
 import Icon from '../../components/Icon.astro';
 import Marquee from '../../components/Marquee.astro';
 import TeamCard from '../../components/TeamCard.astro';
@@ -700,6 +701,9 @@ const jsonLd = {
       </ol>
     </div>
   </section>
+
+  <!-- Video slot (TLS media brief §3.5): renders only while a video is live. -->
+  <SolutionVideo solution="technology-strategy" title="Accelerate Business Outcomes with" highlight="Proven Expertise." />
 
   <!-- 8. Industries we support -->
   <section class="section ts-industries" id="industries">

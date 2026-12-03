@@ -1,0 +1,344 @@
+---
+/**
+ * An inline video: an HTML/CSS poster (no screenshot, no YouTube thumbnail,
+ * zero network) that becomes a youtube-nocookie player in place when clicked
+ * (TLS media brief §1, §4, §6.2). Behavior: src/scripts/video/player.ts.
+ *
+ * It loads inline-video.ts, so pages only ship the player when a live video
+ * is actually on them.
+ */
+import LightLines from './LightLines.astro';
+import { filmPreviewFor, watchUrl } from '../../data/videos';
+import { href } from '../../data/site';
+
+interface Props {
+  slug: string;
+  youtubeId: string;
+  /** The video's own title: the player's accessible name. */
+  videoTitle: string;
+  format?: 'film' | 'short';
+  /** Small uppercase label, top-left. */
+  label: string;
+  /** Poster title (defaults to the video title)... */
+  title?: string;
+  /** ...and an optional trailing part in the accent color. */
+  accent?: string;
+  size?: 'stage' | 'feature' | 'compact';
+  /** A real frame of the video as the poster (site path), instead of the drawn one. */
+  posterImage?: string;
+  /**
+   * Treat the poster as a film card: on desktop it gets the cards' hover look
+   * and the silent hover preview (film-preview.ts). Solution pages and case studies.
+   */
+  hoverCard?: boolean;
+  /** Element id, for [data-video-trigger] buttons elsewhere on the page. */
+  id?: string;
+  class?: string;
+}
+const {
+  slug,
+  youtubeId,
+  videoTitle,
+  format = 'film',
+  label,
+  title = videoTitle,
+  accent,
+  size = 'feature',
+  posterImage,
+  hoverCard = false,
+  id,
+  class: className,
+} = Astro.props;
+const clip = hoverCard ? filmPreviewFor({ slug, format }) : null;
+const cardAttrs = hoverCard
+  ? {
+      'data-film-card': '',
+      ...(clip ? { 'data-film-preview-webm': href(clip.webm), 'data-film-preview-mp4': href(clip.mp4) } : {}),
+    }
+  : {};
+---
+
+<div
+  class:list={['vplayer', `vplayer--${size}`, className]}
+  id={id}
+  data-video-player
+  data-video-slug={slug}
+  data-youtube-id={youtubeId}
+  data-title={videoTitle}
+  data-format={format}
+  data-state="idle"
+  {...cardAttrs}
+>
+  <button type="button" class="vp-poster" data-video-play data-film-preview-frame aria-label={`Play: ${videoTitle}`}>
+    {
+      posterImage ? (
+        <img class="vp-image" src={href(posterImage)} alt="" width="540" height="960" decoding="async" />
+      ) : (
+        <>
+          <LightLines />
+          <span class="vp-label" data-poster-label>{label}</span>
+          <span class="vp-title" data-poster-title>{title}{accent && <span class="vp-acc">{accent}</span>}</span>
+        </>
+      )
+    }
+    <span class="vp-play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" /></svg>
+    </span>
+  </button>
+  <div class="vp-frame" data-video-frame></div>
+  <noscript>
+    <a class="vp-noscript" href={watchUrl(youtubeId)} target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+  </noscript>
+</div>
+
+<script>
+  // Runs once per page however many players it has (Astro dedupes it, and the
+  // player module is one shared chunk with the theater script).
+  import '../../scripts/video/inline-video.ts';
+  import '../../scripts/video/film-preview.ts';
+</script>
+
+<style>
+  .vplayer {
+    --vp-radius: 20px;
+    --vp-play: 80px;
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--vp-radius);
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--ink-raised);
+    border: 1px solid var(--line-dark);
+    box-shadow:
+      0 40px 90px -40px rgba(0, 0, 0, 0.85),
+      0 18px 40px -24px rgba(0, 0, 0, 0.6);
+    color: #fff;
+  }
+  .vplayer--feature {
+    --vp-radius: 18px;
+    --vp-play: 72px;
+  }
+  .vplayer--compact {
+    --vp-radius: 18px;
+    --vp-play: 64px;
+  }
+
+  .vp-poster {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: radial-gradient(120% 90% at 50% 40%, var(--ink-raised) 0%, var(--ink-raised-2) 100%);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-radius: inherit;
+  }
+  .vp-poster[hidden] {
+    display: none;
+  }
+  .vp-poster:focus-visible {
+    outline: 3px solid var(--red-on-dark);
+    outline-offset: -6px;
+  }
+
+  .vp-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vp-label {
+    position: absolute;
+    top: clamp(14px, 4.5cqi, 30px);
+    left: clamp(16px, 5cqi, 36px);
+    right: 30%;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: clamp(10.5px, 1.6cqi, 13px);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--red-on-dark-label);
+  }
+  .vp-title {
+    position: absolute;
+    left: clamp(16px, 5cqi, 36px);
+    right: clamp(16px, 12cqi, 140px);
+    bottom: clamp(14px, 5cqi, 34px);
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: clamp(1.05rem, 4.4cqi, 2.6rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .vp-acc {
+    color: var(--red-on-dark);
+  }
+
+  .vp-play {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: clamp(48px, 14cqi, var(--vp-play));
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    z-index: 2; /* above the hover preview */
+    background: var(--red-text);
+    color: #fff;
+    box-shadow:
+      0 0 0 10px rgba(194, 54, 54, 0.2),
+      0 0 46px 12px rgba(232, 64, 64, 0.34);
+    transition:
+      scale var(--ix-base, 0.3s) var(--ix-ease, ease),
+      background-color 0.25s ease,
+      box-shadow var(--ix-base, 0.3s) var(--ix-ease, ease);
+  }
+  .vp-play svg {
+    width: 38%;
+    height: 38%;
+    margin-left: 6%;
+  }
+  .vp-poster:is(:hover, :focus-visible) .vp-play {
+    box-shadow:
+      0 0 0 14px rgba(194, 54, 54, 0.24),
+      0 0 60px 16px rgba(232, 64, 64, 0.42);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .vp-poster:hover .vp-play {
+      scale: 1.06;
+    }
+  }
+
+  /* A poster that behaves as a film card (solution pages, case studies):
+     the cards' hover look, on desktop and laptop only, the same on focus. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+    .vplayer[data-film-card] {
+      transition:
+        transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+        border-color 0.25s ease;
+    }
+    .vplayer[data-film-card][data-state='idle']:is(:hover, :has(.vp-poster:focus-visible)) {
+      border-color: #e84040;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .vplayer[data-film-card][data-state='idle']:is(:hover, :has(.vp-poster:focus-visible)) {
+      transform: scale(1.03) translateY(-6px);
+      box-shadow: 0 24px 48px rgba(13, 13, 13, 0.18);
+    }
+    .vplayer[data-film-card][data-state='idle']:is(:hover, :has(.vp-poster:focus-visible)) .vp-play {
+      scale: 1.1;
+      background: #e84040;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vplayer[data-film-card],
+    .vp-play {
+      transition: none;
+    }
+  }
+
+  /* Narrow players: two title lines, so the title never meets the button. */
+  @container (max-width: 460px) {
+    .vp-title {
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      right: 16px;
+    }
+    .vp-play {
+      top: 40%;
+    }
+  }
+
+  /* The player. A short (9:16) plays at full height, centered in the 16:9 frame. */
+  .vp-frame {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .vp-frame:empty {
+    display: none;
+  }
+  .vplayer[data-format='short'] .vp-frame {
+    left: 50%;
+    right: auto;
+    width: auto;
+    aspect-ratio: 9 / 16;
+    translate: -50% 0;
+  }
+  .vplayer[data-state='playing'] {
+    background: #000;
+  }
+  .vp-frame :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* Injected by player.ts. */
+  .vplayer :global(.vp-unmute) {
+    position: absolute;
+    z-index: 2;
+    left: 14px;
+    bottom: 64px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    background: rgba(13, 13, 13, 0.82);
+    color: #fff;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .vplayer :global(.vp-unmute:is(:hover, :focus-visible)) {
+    border-color: var(--red-on-dark);
+  }
+  .vplayer :global(.vp-error) {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    gap: 0.6rem;
+    padding: 1.5rem;
+    text-align: center;
+    background: var(--ink-raised);
+    color: var(--muted-on-dark);
+  }
+  .vplayer :global(.vp-error a),
+  .vp-noscript {
+    color: var(--red-on-dark);
+    font-family: var(--font-head);
+    font-weight: 700;
+  }
+  .vp-noscript {
+    position: absolute;
+    z-index: 2;
+    right: 16px;
+    top: 14px;
+  }
+</style>

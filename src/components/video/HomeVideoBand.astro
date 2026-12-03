@@ -1,0 +1,166 @@
+---
+/**
+ * Homepage featured-film band (TLS media brief §3.4): a dark band between
+ * Our Approach and the clients, with the featured film playing inline in its
+ * poster. Renders only while the featured video is live.
+ */
+import Button from '../Button.astro';
+import VideoPlayer from './VideoPlayer.astro';
+import LightLines from './LightLines.astro';
+import Icon from '../Icon.astro';
+import { href } from '../../data/site';
+import { getVideoLibrary } from '../../data/videos';
+
+const { featured: v } = await getVideoLibrary();
+
+// "Solve the Right Problem. Build the Right Solution." -> the second sentence
+// in the accent color.
+const cut = v ? v.title.indexOf('. ') : -1;
+const plain = v && cut > 0 ? v.title.slice(0, cut + 2) : (v?.title ?? '');
+const accent = v && cut > 0 ? v.title.slice(cut + 2) : undefined;
+---
+
+{
+  v && (
+    <section class="vband" aria-labelledby="vband-h">
+      <LightLines variant="lines" class="vband-lines" />
+      <div class="wrap vband-grid">
+        <div class="vband-copy" data-reveal>
+          <p class="vband-eyebrow">
+            <span class="vband-rule" aria-hidden="true" />
+            See it in action
+          </p>
+          <h2 id="vband-h">
+            Watch the problem become <span class="vband-acc">a working system.</span>
+          </h2>
+          <p class="vband-text">
+            A short film on how we understand, identify, design and deliver, from first conversation to measurable results.
+          </p>
+          <div class="vband-actions">
+            <Button href={v.path} variant="primary" arrow data-video-trigger="home-film">
+              Watch the film
+            </Button>
+            <a class="vband-all" href={href('/insights/videos/')}>
+              All videos <Icon name="arrow" size={16} />
+            </a>
+          </div>
+        </div>
+        <div class="vband-media">
+          <VideoPlayer
+            id="home-film"
+            size="feature"
+            slug={v.slug}
+            youtubeId={v.youtubeId}
+            videoTitle={v.title}
+            format={v.format}
+            label="Featured film"
+            title={plain}
+            accent={accent}
+          />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .vband {
+    position: relative;
+    overflow: hidden;
+    background: var(--ink);
+    color: #fff;
+    padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(4.5rem, 8vw, 7rem);
+  }
+  .vband :global(.vband-lines) {
+    top: auto;
+    height: 150px;
+    opacity: 0.9;
+  }
+  .vband-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: center;
+  }
+  .vband-copy {
+    grid-column: 1 / span 5;
+  }
+  .vband-media {
+    grid-column: 7 / -1;
+  }
+  .vband-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: var(--gap-tag);
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted-on-dark-2);
+  }
+  .vband-rule {
+    display: block;
+    flex: none;
+    width: 32px;
+    height: 2px;
+    background: var(--red);
+  }
+  h2 {
+    color: #fff;
+    font-weight: 800;
+    font-size: clamp(2rem, 1.4rem + 1.9vw, 2.625rem);
+    line-height: 1.1;
+  }
+  .vband-acc {
+    display: block;
+    color: var(--red-on-dark);
+  }
+  .vband-text {
+    margin-top: var(--gap-lead);
+    color: var(--muted-on-dark);
+    font-size: 1.08rem;
+    line-height: 1.6;
+  }
+  .vband-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: var(--gap-actions);
+  }
+  .vband-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-head);
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    padding-bottom: 2px;
+  }
+  .vband-all:is(:hover, :focus-visible) {
+    border-bottom-color: var(--red-on-dark);
+  }
+  @media (max-width: 1024px) {
+    .vband-copy {
+      grid-column: 1 / span 6;
+    }
+  }
+  @media (max-width: 768px) {
+    .vband-grid {
+      grid-template-columns: 1fr;
+      row-gap: 2rem;
+    }
+    .vband-copy,
+    .vband-media {
+      grid-column: 1 / -1;
+    }
+    .vband-media {
+      order: -1;
+    }
+  }
+</style>

@@ -14,6 +14,8 @@ interface Props {
   /** Show a trailing arrow (mock-up default for primary CTAs). */
   arrow?: boolean;
   class?: string;
+  /** data-* attributes pass through (e.g. data-video-trigger on a "Watch" CTA). */
+  [data: `data-${string}`]: string | undefined;
 }
 const {
   href,
@@ -21,7 +23,9 @@ const {
   external = false,
   arrow = false,
   class: className,
+  ...rest
 } = Astro.props;
+const dataAttrs = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith('data-')));
 
 // In-page anchors (#id) stay relative so they scroll instead of navigating.
 const resolved = external || href.startsWith('#') ? href : withBase(href);
@@ -30,7 +34,7 @@ const extAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' } : {
 const magnetic = variant === 'primary' ? { 'data-magnetic': '' } : {};
 ---
 
-<a class:list={['btn', variant, className]} href={resolved} {...extAttrs} {...magnetic}>
+<a class:list={['btn', variant, className]} href={resolved} {...extAttrs} {...magnetic} {...dataAttrs}>
   <span><slot /></span>
   {arrow && <Icon name="arrow" size={18} class="btn-arrow" />}
 </a>

@@ -32,6 +32,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Eyebrow from '../../components/Eyebrow.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import Button from '../../components/Button.astro';
+import SolutionVideo from '../../components/video/SolutionVideo.astro';
 import Icon from '../../components/Icon.astro';
 import FaqList from '../../components/FaqList.astro';
 import CapabilityGroups, { type CapabilityGroup } from '../../components/service/CapabilityGroups.astro';
@@ -765,6 +766,9 @@ const faqs: { q: string; a: string[] }[] = [
       </div>
     </div>
   </section>
+
+  <!-- Video slot (TLS media brief §3.5): renders only while a video is live. -->
+  <SolutionVideo solution="cyber-security" title="Protect what" highlight="matters most." />
 
   <!-- 6. Compliance & Governance (2026-11-18) -->
   <section class="section section-alt cs-compliance">

@@ -74,6 +74,20 @@ export const primaryNav: NavItem[] = [
   { label: 'Contact Us', href: '/contact/' },
 ];
 
+/**
+ * The Video Theater in the Insights menu (TLS media brief §3.1). Header.astro
+ * adds it after Case Studies, and the footer adds videosQuickLink, only while
+ * at least one video is live (hasLiveVideos in data/videos.ts).
+ */
+export const videosMenuItem: MenuItem = {
+  label: 'Videos',
+  href: '/insights/videos/',
+  description: 'Watch how we solve real problems.',
+  icon: 'video',
+  accent: 'blue',
+};
+export const videosQuickLink: NavLink = { label: 'Videos', href: '/insights/videos/' };
+
 /** Footer "Quick Links" column. */
 export const quickLinks: NavLink[] = [
   { label: 'Home', href: '/' },

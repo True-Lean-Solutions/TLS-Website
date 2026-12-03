@@ -31,6 +31,7 @@ When sources conflict, the brand guide wins on tagline, color, imagery and claim
   - Isometric system art, as in mock-ups 05 and 06, is allowed.
   - Real team photos are allowed on About.
   - **AI-generated people are now allowed on the website** (Himanshu, 2026-09-28), reversing decision 9 / v2.3 §13. Match the mock-ups, including their people imagery (e.g. the mock-up 01 hero photo, now shipped). See `docs/decisions.md`. Mountains, robots (Tali, the site assistant, is the only one), brains and circuit boards are still out.
+- **Video: no video files in the repo, and no YouTube request before a click.** Videos live on YouTube; the site embeds them from `youtube-nocookie.com` only after the visitor clicks an HTML/CSS poster, one player per page. Never autoplay with sound. No lightbox or modal, with one exception: on `/insights/videos/` a card opens its video in an overlay (gallery design 2A, Hemang 2026-12-03), and the player still loads only from that click. The only video files in the repo are the Short takes preview loops in `public/videos/previews/` (6 seconds, silent, under 600 KB each; Hemang 2026-12-04): they play on the gallery's Short takes cards only, and the full shorts still play from YouTube. The same folder holds a 5-second silent hover preview per film (2026-12-04): requested only when a mouse rests on a film card on a 1024px+ viewport, never on phones or tablets.
 - **US spelling throughout.**
 - **No em dashes in anything visitors see** (Hemang, 2026-11-18): page copy, posts, titles, meta descriptions, alt text and Tali's replies. Use a comma, colon, full stop or parentheses instead. Verbatim testimonials are the exception. Code comments are unaffected.
 - **Brand strings, contact details and URLs are defined once** in `src/data/site.ts` and imported everywhere.
@@ -57,6 +58,7 @@ Where the answer would not change what you build, proceed and state the assumpti
 - **Minimal JavaScript:**
   - nav dropdowns and the mobile menu;
   - Insights search and topic filter;
+  - the video player and the video gallery (`src/scripts/video/`): click-to-load YouTube, the gallery's topic filter, overlay and Short takes preview loops, the film cards' hover preview (`film-preview.ts`, desktop only), the copy-link button. Loaded only on pages that show a live video;
   - the contact form;
   - the field-guide lead form and its floating card (`GuideForm.astro`, `GuidePrompt.astro`; see `docs/guide-leads.md`);
   - the interaction layer (`src/scripts/motion.ts` + `src/styles/motion.css`: scroll reveals, cursor light, magnetic CTAs; see `docs/decisions.md`, 2026-09-28). Reuse its utilities (`.glass-icon`, `.ix-card`, `.ix-light`, `data-reveal`) rather than adding one-off animations.
@@ -115,6 +117,8 @@ Every data file and every Markdown post records where its content came from, as 
 | `/insights/` | Index sheet and posts | **Ask** | Explore All: every post, newest first, with Browse by Topic and search |
 | `/insights/<category>/` | Same | **Ask** | perspectives, case-studies, guides, news. A category with no published posts is hidden from menus and has no page. |
 | `/insights/<slug>/` | Post files | **Ask** | Article layout, related posts |
+| `/insights/videos/` | Hemang's media brief (2026-12-03), Appendix A | The brief, §3 | Dark "screening room" theme on these routes only (`.theme-screening` in `VideoShell.astro`, 2026-12-04; no global token changes). The video gallery (design 2A, 2026-12-03; replaced the problem-led Theater): intro, featured film, library with a topic filter (`?topic=`), short takes, closing card. A card opens its video in an overlay. Exists only while at least one video is live. See "Videos" below and `docs/decisions.md` 2026-12-03 |
+| `/insights/videos/<slug>/` | Same | Same | One page per live video (light page, the player panel inline with its poster, plays only on click, transcript, three more videos), with VideoObject JSON-LD |
 | `/contact/` | Manifest meta; the form contract below | **Ask** | Form plus booking link |
 | `/404` | None | **Ask** | Short, links home. UI copy only. |
 | `/privacy-policy/` | Approved template | Derive | v1 (settled 2026-09-28). Generated from a standard template; **nothing ships until Himanshu approves every clause**. Draft with clearly marked placeholders for entity name, jurisdiction, and the exact contact-form data collected. |
@@ -155,7 +159,7 @@ Page `<title>` and meta description come from the `TLS: Website Pages (2026-09-2
   - Dropdowns must work by keyboard: arrow keys, Esc to close, focus returns to the trigger. On touch, a tap toggles the menu without navigating.
 - **Solutions menu:** AI & Automation, Custom Software, System Integration, Technical Talent, Workflow Automation, Technology Strategy, Data & Analytics, Cybersecurity & Compliance (renamed from Cyber Security, 2026-11-18), Managed IT Services, Cloud & Infrastructure, plus "All Solutions" (10 solutions since 2026-11-18; Home lists the first four, the footer all ten). The Solutions page groups them on a five-stage lifecycle (`src/data/portfolio.ts`).
 - **Insights menu.**
-  - Explore All, Perspectives, Case Studies, Guides and News, each with its one-line description.
+  - Explore All, Perspectives, Case Studies, Videos (only while a video is live, "Watch how we solve real problems.", 2026-12-03), Guides and News, each with its one-line description.
   - Browse by Topic: topics from post front matter.
   - Search.
 - **Lockup.** Built from `public/brand/tls-mark.png` and live text:
@@ -217,6 +221,20 @@ Mock-up 13 uses a 1200 px section width, not the 900 px in v2.3 §18. v2.3's 900
   - open it at all four widths;
   - check every link;
   - compare the copy line by line against its source doc.
+
+## Videos
+
+- **Content:** `src/content/videos/*.md`, one file per video, transcript as the body (verbatim from the media brief's Appendix A). Rules, helpers and build validation: `src/data/videos.ts`.
+- **Live or pending:** an entry is live when `draft` is false and `youtubeId` holds an 11-character ID. Pending entries are hidden everywhere and listed in one build warning. The "Videos" menu item, footer link, home band, solution-page slots and case-study players all appear on their own once something is live.
+- **The build fails** on a broken library: two featured entries, a featured short, a missing or duplicate method step, an entry in no playlist, an unknown solution or case study, or two entries in one playlist with the same `order`.
+- **To publish a video:**
+  1. On YouTube, make the video Public or Unlisted with embedding allowed.
+     - Films: upload the `.srt` as English captions and set the supplied thumbnail.
+     - Shorts: no caption upload and no custom thumbnail.
+  2. In `src/content/videos/<slug>.md`, set `youtubeId` and `publishedAt`.
+  3. Put the thumbnail at `public/og/videos/<slug>.jpg` (shorts too).
+  4. Run `npx astro check` and `npm run build`, then open a PR.
+- **Captions:** films load with captions forced on (`cc_load_policy=1`); shorts never do, because their captions are burned in.
 
 ## Contact form contract
 

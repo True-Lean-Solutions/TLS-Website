@@ -6,6 +6,7 @@ import InfoCard from '../../components/InfoCard.astro';
 import SolutionHero from '../../components/SolutionHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Button from '../../components/Button.astro';
+import SolutionVideo from '../../components/video/SolutionVideo.astro';
 import FeaturedAISolutions from '../../components/FeaturedAISolutions.astro';
 import { cta } from '../../data/site';
 
@@ -92,6 +93,9 @@ const meetingFeatures = [
       </div>
     </div>
   </section>
+
+  <!-- Video slot (TLS media brief §3.5): renders only while a video is live. -->
+  <SolutionVideo solution="enterprise-ai" title="Put AI to work: governed, private, and" highlight="under your control." />
 
   <!-- What You Get -->
   <section class="section alt">

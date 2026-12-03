@@ -135,4 +135,66 @@ const insights = defineCollection({
   }),
 });
 
-export const collections = { insights };
+/**
+ * Videos: the Video Theater (/insights/videos/), the homepage film band,
+ * solution-page slots and case-study walkthroughs. One Markdown file per
+ * video; the file name is the slug and a permanent URL. The body is the
+ * narration transcript, word for word. Playback is YouTube only: no video
+ * file ever lives in the repo. An entry goes live when it has a valid
+ * youtubeId (see isLive in src/data/videos.ts); until then it is "pending"
+ * and appears nowhere. Cross-entry rules (one featured film, unique method
+ * steps, known solution and case-study slugs) are checked in data/videos.ts.
+ */
+const videos = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/videos' }),
+  schema: z
+    .object({
+      title: z.string().max(70),
+      summary: z.string().max(160),
+      kind: z.enum(['explainer', 'case-walkthrough', 'short', 'method']),
+      /** film = 16:9, short = 9:16. */
+      format: z.enum(['film', 'short']),
+      problems: z
+        .array(
+          z.enum([
+            'inefficient-processes',
+            'disconnected-systems',
+            'scaling-teams',
+            'underutilized-technology',
+          ])
+        )
+        .default([]),
+      startHere: z.boolean().default(false),
+      methodStep: z.number().int().min(1).max(4).nullable().default(null),
+      /** Solution-page slugs (the last segment of /services/<slug>/). */
+      solutions: z.array(z.string()).default([]),
+      /** Case-study post slug (/insights/<slug>/). */
+      caseStudy: z.string().nullable().default(null),
+      featured: z.boolean().default(false),
+      durationSeconds: z.number().int().positive(),
+      /** Empty until the video is on YouTube; then exactly 11 characters. */
+      youtubeId: z
+        .string()
+        .regex(/^(|[A-Za-z0-9_-]{11})$/, 'youtubeId must be empty or exactly 11 characters [A-Za-z0-9_-]'),
+      /** Sort order inside the video's playlist(s), ascending. */
+      order: z.number().int(),
+      /** Set when the youtubeId is filled in. */
+      publishedAt: z.coerce.date().nullable().default(null),
+      draft: z.boolean().default(false),
+      /** Production file names in the Drive folder. Reference only; never rendered. */
+      sourceFiles: z.object({ master: z.string(), thumbnail: z.string() }),
+    })
+    .superRefine((v, ctx) => {
+      if (v.kind === 'short' && v.format !== 'short') {
+        ctx.addIssue({ code: 'custom', path: ['format'], message: 'A kind: short entry must use format: short' });
+      }
+      if (v.kind === 'method' && v.methodStep === null) {
+        ctx.addIssue({ code: 'custom', path: ['methodStep'], message: 'methodStep (1-4) is required when kind is method' });
+      }
+      if (v.kind !== 'method' && v.methodStep !== null) {
+        ctx.addIssue({ code: 'custom', path: ['methodStep'], message: 'methodStep must be null unless kind is method' });
+      }
+    }),
+});
+
+export const collections = { insights, videos };

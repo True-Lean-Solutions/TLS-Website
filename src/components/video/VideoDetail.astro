@@ -1,0 +1,178 @@
+---
+/**
+ * A video's own page, /insights/videos/<slug>/ (design 2A): the same dark
+ * panel as the gallery overlay, inline, with the poster and play button
+ * (nothing loads from YouTube before the click), the transcript, more videos
+ * from the same collection and the closing card.
+ */
+import VideoShell from './VideoShell.astro';
+import VideoPlayer from './VideoPlayer.astro';
+import VideoMeta from './VideoMeta.astro';
+import VideoCard from './VideoCard.astro';
+import VideoCta from './VideoCta.astro';
+import { href } from '../../data/site';
+import { LIBRARY_COLLECTIONS, previewFor, watchUrl, type Video, type VideoLibrary } from '../../data/videos';
+
+interface Props {
+  lib: VideoLibrary;
+  video: Video;
+}
+const { lib, video } = Astro.props;
+
+// Three more: the rest of its collection first, then the library in order.
+const more = [
+  ...lib.collections[video.collection],
+  ...LIBRARY_COLLECTIONS.flatMap((id) => lib.collections[id]),
+]
+  .filter((v, i, all) => v !== video && all.indexOf(v) === i)
+  .slice(0, 3);
+
+const paragraphs = (t: string) => t.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+---
+
+<VideoShell class="vg-page">
+  <section class="wrap vg-watch">
+    <a class="vg-back" href={href('/insights/videos/')}>← All videos</a>
+    <div class="vg-watch-col" data-format={video.format}>
+      <div class="vpanel" data-format={video.format}>
+        <VideoPlayer
+          size="stage"
+          slug={video.slug}
+          youtubeId={video.youtubeId}
+          videoTitle={video.title}
+          format={video.format}
+          label={video.collectionLabel}
+          posterImage={video.format === 'short' ? previewFor(video.slug)?.poster : undefined}
+        />
+        <VideoMeta
+          label={video.collectionLabel}
+          title={video.title}
+          summary={video.summary}
+          canonical={video.canonical}
+          heading="h1"
+        />
+      </div>
+      <details class="vg-transcript">
+        <summary>
+          Read the transcript
+          <svg class="vg-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <div class="vg-transcript-body">
+          {paragraphs(video.transcript).map((p) => <p>{p}</p>)}
+        </div>
+      </details>
+      <noscript>
+        <p class="vg-noscript"><a href={watchUrl(video.youtubeId)} target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>
+      </noscript>
+    </div>
+  </section>
+
+  {
+    more.length > 0 && (
+      <section class="wrap vg-more" aria-labelledby="vg-more-h">
+        <p class="vg-eyebrow"><span class="vg-rule" aria-hidden="true" />Library</p>
+        <h2 id="vg-more-h">More <span class="vg-red">videos.</span></h2>
+        <ul class="vg-more-grid">
+          {more.map((v) => (
+            <li>
+              <VideoCard video={v} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <VideoCta />
+</VideoShell>
+
+<script>
+  import '../../scripts/video/video-page.ts';
+</script>
+
+<style is:global>
+  .vg-watch {
+    padding-top: 28px;
+    padding-bottom: 72px;
+  }
+  .vg-watch-col {
+    max-width: 960px;
+    margin: 12px auto 0;
+  }
+  .vg-watch-col[data-format='short'] {
+    max-width: 420px;
+  }
+  .vg-transcript {
+    margin-top: 20px;
+    border: 1px solid var(--vg-line);
+    border-radius: 16px;
+    background: var(--vg-surface);
+    box-shadow: var(--vg-rim);
+  }
+  .vg-transcript summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 56px;
+    padding: 0 22px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--vg-heading);
+    cursor: pointer;
+    list-style: none;
+  }
+  .vg-transcript summary::-webkit-details-marker {
+    display: none;
+  }
+  .vg-transcript summary:focus-visible {
+    outline: 3px solid var(--red-text);
+    outline-offset: 2px;
+    border-radius: 14px;
+  }
+  .vg-chev {
+    flex: none;
+    transition: transform var(--ix-fast) ease;
+  }
+  .vg-transcript[open] .vg-chev {
+    transform: rotate(180deg);
+  }
+  .vg-transcript-body {
+    padding: 0 22px 14px;
+  }
+  .vg-transcript-body p {
+    padding-bottom: 0.6rem;
+    line-height: 1.75;
+    color: var(--vg-text);
+  }
+  .vg-noscript {
+    margin-top: 12px;
+  }
+  .vg-more {
+    padding-bottom: 88px;
+  }
+  .vg-more-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 28px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Phones: the panel reaches a little into the gutter, so its two buttons fit one row. */
+  @media (max-width: 479.98px) {
+    .vg-watch-col .vpanel {
+      margin-inline: -8px;
+    }
+  }
+  @media (max-width: 600px) {
+    .vg-watch {
+      padding-top: 16px;
+      padding-bottom: 56px;
+    }
+    .vg-more {
+      padding-bottom: 64px;
+    }
+  }
+</style>

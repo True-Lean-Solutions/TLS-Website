@@ -1,0 +1,256 @@
+---
+/**
+ * A library card (design 2A): the video's thumbnail, its collection, title,
+ * summary and duration. One link to the video's page. Every thumbnail has a
+ * red play button drawn into the image; the card's own button sits exactly on
+ * top of it (same place and size at every card width) and carries the hover
+ * state, so only one shows. In the gallery
+ * (`open`), the script opens the video in the overlay instead; the data it
+ * needs rides on the link.
+ */
+import { href } from '../../data/site';
+import { filmPreviewFor, openVideoData, type Video } from '../../data/videos';
+
+interface Props {
+  video: Video;
+  /** Gallery cards open the overlay (video-gallery.ts). */
+  open?: boolean;
+}
+const { video: v, open = false } = Astro.props;
+const openAttrs = open ? openVideoData(v) : {};
+// Desktop only: a silent clip plays over the thumbnail on hover (film-preview.ts).
+const clip = filmPreviewFor(v);
+const clipAttrs = clip ? { 'data-film-preview-webm': href(clip.webm), 'data-film-preview-mp4': href(clip.mp4) } : {};
+---
+
+<a class="tls-card" href={href(v.path)} aria-label={`Play: ${v.title}`} {...openAttrs} {...clipAttrs}>
+  <span class="tls-card-media" data-film-preview-frame>
+    <img src={href(`/og/videos/${v.slug}.jpg`)} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+    <span class="tls-card-play" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" /></svg>
+    </span>
+  </span>
+  <span class="tls-card-body">
+    <span class="tls-card-label">{v.collectionLabel}</span>
+    <span class="tls-card-title">{v.title}</span>
+    <span class="tls-card-summary">{v.summary}</span>
+    <span class="tls-card-duration"><span class="visually-hidden">Length: </span>{v.duration}<span class="tls-card-arrow" aria-hidden="true">→</span></span>
+  </span>
+</a>
+
+<script>
+  import '../../scripts/video/film-preview.ts';
+</script>
+
+<style is:global>
+  .tls-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--vg-line);
+    border-radius: 20px;
+    background: var(--vg-surface, #fff);
+    box-shadow: var(--vg-rim, none);
+    color: inherit;
+    text-decoration: none;
+    transition:
+      transform var(--ix-base, 0.3s) var(--ix-ease, ease),
+      box-shadow var(--ix-base, 0.3s) var(--ix-ease, ease);
+  }
+  .tls-card:focus-visible {
+    outline: 3px solid var(--red-text);
+    outline-offset: 3px;
+  }
+  .tls-card-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--ink-raised);
+  }
+  .tls-card-media img {
+    display: block;
+    transition: transform 0.6s ease;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* The thumbnails are 1280x720 with a 200px play circle at (970, 230),
+     filled #c13735. These percentages put the card's button on that circle. */
+  .tls-card-play {
+    position: absolute;
+    left: 75.78%;
+    top: 31.94%;
+    width: 15.625%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #c13735;
+    color: #fff;
+    z-index: 2; /* above the hover preview */
+    box-shadow: 0 0 0 0 transparent;
+    pointer-events: none;
+    transition:
+      transform 0.25s ease,
+      background-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .tls-card-play svg {
+    width: 34%;
+    height: 34%;
+    margin-left: 6%;
+  }
+  .tls-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    padding: 22px;
+  }
+  .tls-card-label {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--vg-accent, var(--red-text));
+  }
+  .tls-card-title,
+  .tls-card-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .tls-card-title {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.25;
+    color: var(--vg-heading, var(--ink));
+    transition: color 0.25s ease;
+  }
+  .tls-card-summary {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--vg-text-2);
+  }
+  .tls-card-duration {
+    margin-top: auto;
+    padding-top: 4px;
+    font-size: 13px;
+    color: var(--vg-muted);
+  }
+  /* Shown on desktop hover only. */
+  .tls-card-arrow {
+    display: inline-block;
+    margin-left: 6px;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tls-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 44px rgba(13, 13, 13, 0.14);
+    }
+    .tls-card:hover .tls-card-play {
+      transform: scale(1.08);
+    }
+  }
+  .tls-card:focus-visible .tls-card-play {
+    box-shadow: 0 0 28px rgba(232, 64, 64, 0.45);
+  }
+  @media (hover: hover) {
+    .tls-card:hover .tls-card-play {
+      box-shadow: 0 0 28px rgba(232, 64, 64, 0.45);
+    }
+  }
+  /* Keyboard focus shows the same state as hover. */
+  @media (prefers-reduced-motion: no-preference) {
+    .tls-card:focus-visible {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 44px rgba(13, 13, 13, 0.14);
+    }
+    .tls-card:focus-visible .tls-card-play {
+      transform: scale(1.08);
+    }
+  }
+
+  /* Desktop and laptop only (a mouse that can hover, 1024px and wider): the
+     full hover look, the same on keyboard focus. Phones, tablets and touch
+     screens keep the plain card above. */
+  @media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+    .tls-card {
+      position: relative;
+      transition:
+        transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+        border-color 0.25s ease,
+        background-color 0.25s ease,
+        opacity 0.35s ease;
+    }
+    .tls-card:is(:hover, :focus-visible) {
+      z-index: 2;
+      border-color: #e84040;
+      background: var(--vg-surface-hover, #fff);
+    }
+    .tls-card:is(:hover, :focus-visible) .tls-card-title {
+      color: var(--vg-accent, var(--red-text));
+    }
+    .tls-card:is(:hover, :focus-visible) .tls-card-arrow {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .tls-card:is(:hover, :focus-visible) {
+      transform: scale(1.03) translateY(-6px);
+      box-shadow: var(--vg-card-shadow, 0 24px 48px rgba(13, 13, 13, 0.18));
+    }
+    .tls-card:is(:hover, :focus-visible) .tls-card-media img {
+      transform: scale(1.06);
+    }
+    .tls-card:is(:hover, :focus-visible) .tls-card-play {
+      transform: scale(1.1);
+      background: #e84040;
+    }
+    /* The other cards of the same grid step back (never across grids). */
+    :is(.vg-grid, .vg-more-grid):hover .tls-card:not(:hover),
+    :is(.vg-grid, .vg-more-grid):has(.tls-card:focus-visible) .tls-card:not(:focus-visible) {
+      opacity: 0.7;
+      transform: scale(0.99);
+      transition:
+        transform 0.35s ease,
+        opacity 0.35s ease,
+        border-color 0.25s ease,
+        box-shadow 0.35s ease;
+    }
+    :is(.vg-grid, .vg-more-grid) .tls-card:hover {
+      opacity: 1;
+      transform: scale(1.03) translateY(-6px);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .tls-card:is(:hover, :focus-visible) .tls-card-play {
+      box-shadow: none;
+    }
+    .tls-card .tls-card-arrow {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tls-card,
+    .tls-card-play,
+    .tls-card-media img,
+    .tls-card-title,
+    .tls-card-arrow {
+      transition: none;
+    }
+  }
+</style>

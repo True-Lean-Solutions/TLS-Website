@@ -1,0 +1,123 @@
+---
+/**
+ * The one inline video slot on a solution page (TLS media brief §3.5): the
+ * first live explainer whose `solutions` names this page. Renders nothing
+ * until there is one, so it can sit on every solution page.
+ */
+import Button from '../Button.astro';
+import Eyebrow from '../Eyebrow.astro';
+import VideoPlayer from './VideoPlayer.astro';
+import { href } from '../../data/site';
+import { solutions } from '../../data/services';
+import { videoForSolution } from '../../data/videos';
+
+interface Props {
+  /** Solution slug: the last segment of /services/<slug>/. */
+  solution: string;
+  /** The page's own H1 phrasing, as the poster title: plain part... */
+  title: string;
+  /** ...and the part the hero highlights. */
+  highlight?: string;
+}
+const { solution, title, highlight } = Astro.props;
+const v = await videoForSolution(solution);
+const name = solutions.find((s) => s.href === `/services/${solution}/`)?.title ?? '';
+const more = v && v.problems.length > 0 ? `/insights/videos/?p=${v.problems[0]}` : '/insights/videos/';
+const posterTitle = highlight ? `${title.trimEnd()} ${highlight}` : title;
+---
+
+{
+  v && (
+    <section class="section svid" aria-labelledby={`svid-${solution}`}>
+      <div class="wrap svid-grid">
+        <div class="svid-media" data-reveal>
+          <VideoPlayer
+            id={`svid-player-${solution}`}
+            size="feature"
+            slug={v.slug}
+            youtubeId={v.youtubeId}
+            videoTitle={v.title}
+            format={v.format}
+            label={name}
+            title={posterTitle}
+            hoverCard
+          />
+        </div>
+        <div class="svid-copy" data-reveal>
+          <Eyebrow label="See it built" />
+          <h2 id={`svid-${solution}`}>
+            {name},<br /><span class="svid-red">shown not told.</span>
+          </h2>
+          <p class="svid-text">{v.summary}</p>
+          <div class="svid-actions">
+            <Button href={v.path} variant="primary" arrow data-video-trigger={`svid-player-${solution}`}>
+              Watch
+            </Button>
+            <a class="svid-more" href={href(more)}>More videos</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .svid-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    align-items: center;
+  }
+  .svid-media {
+    grid-column: 1 / span 7;
+  }
+  .svid-copy {
+    grid-column: 9 / span 4;
+  }
+  h2 {
+    font-weight: 800;
+    line-height: 1.12;
+  }
+  .svid-red {
+    color: var(--red);
+  }
+  .svid-text {
+    margin-top: var(--gap-lead);
+    color: var(--text-2);
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .svid-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.4rem;
+    margin-top: var(--gap-actions);
+  }
+  .svid-more {
+    font-family: var(--font-head);
+    font-weight: 600;
+    color: var(--blue-text);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1px;
+  }
+  .svid-more:hover {
+    color: var(--red-text);
+  }
+  @media (max-width: 1024px) {
+    .svid-copy {
+      grid-column: 8 / -1;
+    }
+  }
+  @media (max-width: 768px) {
+    .svid-grid {
+      grid-template-columns: 1fr;
+      row-gap: 2rem;
+    }
+    .svid-media,
+    .svid-copy {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

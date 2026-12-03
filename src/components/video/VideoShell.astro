@@ -1,0 +1,205 @@
+---
+/**
+ * The page shell shared by the video gallery (/insights/videos/, design 2A)
+ * and each video's own page: the canvas, the colors and the eyebrow and
+ * heading styles. Styles are global but scoped under .vg, because the gallery
+ * script fills the overlay.
+ *
+ * Colors are tokens on .vg (the light values) that the video components read.
+ * .theme-screening, the dark "screening room" theme, only re-sets those
+ * tokens: it is on these routes alone, and no global token changes. Take the
+ * class off and the pages are light again.
+ */
+interface Props {
+  class?: string;
+  [data: `data-${string}`]: string | undefined;
+}
+const { class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['vg', 'theme-screening', className]} data-pagefind-ignore="all" {...rest}>
+  <slot />
+</div>
+
+<style is:global>
+  .vg {
+    --vg-text: #3e3e52;
+    --vg-text-2: #5a5a70;
+    --vg-muted: #6b6b80;
+    --vg-line: #e6e6ef;
+    --vg-line-2: #d5d5e2;
+    --vg-panel: #0d0d0d;
+    --vg-panel-line: transparent;
+    --vg-band: #0d0d0d;
+    --vg-band-line: transparent;
+    --vg-bg: var(--bg);
+    --vg-surface: #fff;
+    --vg-surface-hover: #fff;
+    --vg-heading: var(--ink);
+    --vg-accent: var(--red-text);
+    --vg-eyebrow: var(--vg-muted);
+    --vg-divider: var(--vg-line);
+    --vg-focus: var(--red-text);
+    --vg-link-hover: var(--red-text);
+    --vg-card-shadow: 0 24px 48px rgba(13, 13, 13, 0.18);
+    --vg-rim: none;
+    --vg-glass: none;
+    --vg-chip-bg: #fff;
+    --vg-chip-line-hover: var(--ink);
+    --vg-chip-text-hover: var(--vg-text);
+    --vg-chip-on-bg: var(--ink);
+    --vg-chip-on-text: #fff;
+    background: var(--vg-bg);
+    color: var(--vg-text);
+  }
+
+  /* The dark "screening room" theme: video pages only. */
+  .vg.theme-screening {
+    /* The site tokens too, so anything inside that still reads them is dark. */
+    --bg: #0b0b10;
+    --ink: #fff;
+    --vg-bg: #0b0b10;
+    /* Glass cards: a translucent sheet with a lit top edge, frosting whatever
+       is behind it (CSS only; the look of the liquid-glass skill's fallback,
+       since its WebGL engine cannot refract scrolling page content). The
+       sheets land on about #15151D / #1A1A24 over the page color. */
+    --vg-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.035));
+    --vg-surface-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.055));
+    --vg-rim: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 10px 30px rgba(0, 0, 0, 0.28);
+    --vg-glass: blur(18px) saturate(160%);
+    --vg-line: rgba(255, 255, 255, 0.1);
+    --vg-line-2: #2e2e3a;
+    --vg-divider: #1e1e28;
+    --vg-heading: #fff;
+    --vg-text: #c9c9d6;
+    --vg-text-2: #c9c9d6;
+    --vg-muted: #8a8aa0;
+    --vg-accent: #ff6b6b;
+    --vg-eyebrow: #ff6b6b;
+    --vg-panel: var(--vg-surface);
+    --vg-panel-line: var(--vg-line);
+    --vg-band: #111118;
+    --vg-band-line: #24242e;
+    --vg-focus: #ff6b6b;
+    --vg-link-hover: #fff;
+    --vg-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 24px 48px rgba(0, 0, 0, 0.5);
+    --vg-chip-bg: transparent;
+    --vg-chip-line-hover: #4a4a5a;
+    --vg-chip-text-hover: #fff;
+    --vg-chip-on-bg: #fff;
+    --vg-chip-on-text: #0b0b10;
+    background-color: #0b0b10;
+    color: #c9c9d6;
+    color-scheme: dark;
+  }
+  /* The page behind the wrapper, on these routes only (the class comes from
+     the video route; :has covers it wherever the shell is used): no light
+     strip above, below or beside it. */
+  body.theme-screening-page,
+  body:has(> main > .vg.theme-screening) {
+    background: #0b0b10;
+  }
+  /* One soft glow, behind the gallery's intro only. */
+  .vg.theme-screening[data-video-gallery] {
+    background-image:
+      radial-gradient(60% 40% at 15% 0%, rgba(194, 54, 54, 0.1), transparent 70%),
+      radial-gradient(50% 35% at 90% 10%, rgba(58, 172, 240, 0.06), transparent 70%);
+    background-repeat: no-repeat;
+    background-size: 100% 900px;
+  }
+  /* The player overlay was already dark: it keeps its own panel. */
+  .vg.theme-screening .vg-overlay {
+    --vg-panel: #0d0d0d;
+    --vg-panel-line: transparent;
+    --vg-rim: none;
+    --vg-glass: none;
+  }
+  /* The blur only on the two big cards. Film cards, the transcript and the
+     video panel keep the lit edge and the translucency without it: over the
+     flat page it showed nothing, and a dozen blurred layers cost GPU time. */
+  .vg :is(.vg-feat, .vg-cta) {
+    -webkit-backdrop-filter: var(--vg-glass);
+    backdrop-filter: var(--vg-glass);
+  }
+  /* Visitors who ask for less transparency get the solid surfaces. */
+  @media (prefers-reduced-transparency: reduce) {
+    .vg.theme-screening {
+      --vg-surface: #15151d;
+      --vg-surface-hover: #1a1a24;
+      --vg-line: #24242e;
+      --vg-glass: none;
+    }
+  }
+  /* Focus rings that show on the dark page. */
+  .vg.theme-screening :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--vg-focus);
+    outline-offset: 2px;
+  }
+  .vg.theme-screening .vp-poster:focus-visible {
+    outline-offset: -6px; /* inside the panel, which clips */
+  }
+  /* Buttons: the red pill brightens on hover; the outline button goes dark. */
+  .vg.theme-screening .btn.primary:hover {
+    background: #e84040;
+  }
+  .vg.theme-screening .btn.secondary {
+    border-color: #3a3a48;
+    background: transparent;
+    color: #fff;
+  }
+  .vg.theme-screening .btn.secondary:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    box-shadow: none;
+  }
+  .vg-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--vg-eyebrow);
+  }
+  .vg-eyebrow--dark {
+    color: var(--red-on-dark);
+  }
+  .vg-rule {
+    display: block;
+    flex: none;
+    width: 32px;
+    height: 2px;
+    background: var(--red);
+  }
+  .vg-red {
+    color: var(--vg-accent);
+  }
+  .vg-coral {
+    color: var(--red-on-dark);
+  }
+  .vg h2 {
+    margin-top: 12px;
+    font-weight: 800;
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.25rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--vg-heading);
+  }
+  .vg-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--vg-text);
+    text-decoration: none;
+  }
+  .vg-back:is(:hover, :focus-visible) {
+    color: var(--vg-link-hover);
+    text-decoration: underline;
+  }
+</style>

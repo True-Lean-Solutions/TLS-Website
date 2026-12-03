@@ -1,0 +1,55 @@
+---
+/**
+ * A case study's walkthrough video, inline at the top of the article body
+ * (TLS media brief §3.6). Renders nothing until the video is live.
+ */
+import VideoPlayer from './VideoPlayer.astro';
+import { href } from '../../data/site';
+import { videoForCaseStudy } from '../../data/videos';
+
+interface Props {
+  post: string;
+}
+const v = await videoForCaseStudy(Astro.props.post);
+---
+
+{
+  v && (
+    <figure class="csv">
+      <VideoPlayer
+        id="case-walkthrough"
+        size="compact"
+        slug={v.slug}
+        youtubeId={v.youtubeId}
+        videoTitle={v.title}
+        format={v.format}
+        label={v.kindLabel}
+        hoverCard
+      />
+      <figcaption>
+        <span>Video walkthrough · {v.duration}</span>
+        <a href={href(v.path)}>Open in the Video Theater</a>
+      </figcaption>
+    </figure>
+  )
+}
+
+<style>
+  .csv {
+    margin: 0 0 2.25rem;
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    margin-top: 0.7rem;
+    font-size: 0.88rem;
+    color: var(--text-2);
+  }
+  figcaption a {
+    font-family: var(--font-head);
+    font-weight: 600;
+    color: var(--blue-text);
+  }
+</style>

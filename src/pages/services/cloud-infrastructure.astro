@@ -24,6 +24,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import Button from '../../components/Button.astro';
+import SolutionVideo from '../../components/video/SolutionVideo.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import ServiceHero from '../../components/service/ServiceHero.astro';
 import StackScene from '../../components/service/StackScene.astro';
@@ -395,6 +396,9 @@ const outcomes: Outcome[] = [
       </Journey>
     </div>
   </section>
+
+  <!-- Video slot (TLS media brief §3.5): renders only while a video is live. -->
+  <SolutionVideo solution="cloud-infrastructure" title="A foundation that" highlight="holds up as you grow." />
 
   <!-- 5. Engagement models -->
   <section class="section section-alt">

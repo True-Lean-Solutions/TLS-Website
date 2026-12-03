@@ -8,6 +8,7 @@ import CaseStudyBlock from '../../components/CaseStudyBlock.astro';
 import SolutionHero from '../../components/SolutionHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Button from '../../components/Button.astro';
+import SolutionVideo from '../../components/video/SolutionVideo.astro';
 import { cta } from '../../data/site';
 
 // Meta — source: TLS: Website Pages (2026-09-27)
@@ -74,6 +75,9 @@ const steps = [
       </ol>
     </div>
   </section>
+
+  <!-- Video slot (TLS media brief §3.5): renders only while a video is live. -->
+  <SolutionVideo solution="integrations" title="Your tools should work together," highlight="so your team doesn't have to." />
 
   <section class="section section-alt">
     <div class="wrap">

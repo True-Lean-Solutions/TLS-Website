@@ -1,0 +1,763 @@
+---
+/**
+ * /insights/videos/, the video gallery (design 2A, 2026-12-03): intro, the
+ * featured film, the library with its topic filter, the short takes and a
+ * closing card. Cards are plain links to each video's page; with JavaScript,
+ * they open the video in the overlay at the bottom of this file instead
+ * (src/scripts/video/video-gallery.ts). Nothing talks to YouTube before that.
+ */
+import Button from '../Button.astro';
+import LightLines from './LightLines.astro';
+import VideoShell from './VideoShell.astro';
+import VideoCard from './VideoCard.astro';
+import VideoCta from './VideoCta.astro';
+import VideoMeta from './VideoMeta.astro';
+import { href, site } from '../../data/site';
+import {
+  LIBRARY_COLLECTIONS,
+  collectionLabels,
+  openVideoData,
+  previewFor,
+  shortTakeTitle,
+  type VideoLibrary,
+} from '../../data/videos';
+
+interface Props {
+  lib: VideoLibrary;
+}
+const { lib } = Astro.props;
+
+const featured = lib.featured;
+// The featured film has its own card, so the grid leaves it out.
+const library = LIBRARY_COLLECTIONS.flatMap((id) => lib.collections[id]).filter((v) => v !== featured);
+const chips = LIBRARY_COLLECTIONS.filter((id) => library.some((v) => v.collection === id));
+const shorts = lib.collections['short-takes'].map((v) => ({ v, preview: previewFor(v.slug) }));
+// The overlay's first content, replaced on open.
+const first = featured ?? library[0] ?? shorts[0]?.v;
+
+// The featured poster carries the film's two-sentence title on two lines.
+const cut = featured ? featured.title.indexOf('. ') : -1;
+const posterA = featured && cut > 0 ? featured.title.slice(0, cut + 1) : featured?.title;
+const posterB = featured && cut > 0 ? featured.title.slice(cut + 2) : undefined;
+---
+
+<VideoShell data-video-gallery data-index={href('/insights/videos/')} data-title-suffix={` | ${site.name}`}>
+  <!-- 1. Intro -->
+  <section class="wrap vg-intro">
+    <p class="vg-eyebrow"><span class="vg-rule" aria-hidden="true"></span>Insights</p>
+    <h1>See the work,<br /><span class="vg-red">not just the pitch.</span></h1>
+    <p class="vg-lead">
+      Short films on how {site.name} turns real business problems into working software, integrations and
+      automation.
+    </p>
+    <a class="vg-back" href={href('/insights/')}>← All Insights</a>
+  </section>
+
+  <!-- 2. Featured film -->
+  {
+    featured && (
+      <section class="wrap" aria-labelledby="vg-feat-h">
+        <div class="vg-feat">
+          <a class="vg-poster" href={href(featured.path)} aria-label={`Play: ${featured.title}`} {...openVideoData(featured)}>
+            <LightLines />
+            <span class="vg-poster-label">Start here</span>
+            <span class="vg-poster-title">
+              {posterA}
+              {posterB && <span class="vg-coral">{posterB}</span>}
+            </span>
+            <span class="vg-poster-play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" /></svg>
+            </span>
+          </a>
+          <div class="vg-feat-copy">
+            <p class="vg-feat-tag">Featured film · {featured.duration}</p>
+            <h2 id="vg-feat-h">How TLS takes a problem from first call to working system</h2>
+            <p class="vg-feat-text">
+              Consulting mindset, lean thinking, technical execution. What working with {site.name} actually looks
+              like.
+            </p>
+            <div class="vg-feat-actions">
+              <Button href={featured.path} variant="primary" arrow {...openVideoData(featured)}>Watch the film</Button>
+              <a class="vg-browse" href="#library">Browse videos ↓</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 3. Library -->
+  <section class="wrap vg-library" id="library" aria-labelledby="vg-lib-h">
+    <p class="vg-eyebrow"><span class="vg-rule" aria-hidden="true"></span>Library</p>
+    <h2 id="vg-lib-h">Watch by <span class="vg-red">topic.</span></h2>
+    <div class="vg-chips" role="group" aria-label="Filter videos by topic">
+      <button type="button" class="vg-chip" data-topic="all" aria-pressed="true">All</button>
+      {
+        chips.map((id) => (
+          <button type="button" class="vg-chip" data-topic={id} aria-pressed="false">
+            {collectionLabels[id]}
+          </button>
+        ))
+      }
+    </div>
+    <ul class="vg-grid" data-library>
+      {
+        library.map((v) => (
+          <li data-collection={v.collection}>
+            <VideoCard video={v} open />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="visually-hidden" aria-live="polite" data-filter-live></p>
+  </section>
+
+  <!-- 4. Short takes (with the "All" filter only) -->
+  {
+    shorts.length > 0 && (
+      <section class="wrap" data-shorts aria-labelledby="vg-shorts-h">
+        <div class="vg-shorts">
+          <p class="vg-eyebrow vg-eyebrow--dark"><span class="vg-rule" aria-hidden="true" />Short takes</p>
+          <h2 id="vg-shorts-h">Complex challenges. <span class="vg-coral">Quick answers.</span></h2>
+          <ul class="vg-shorts-row" data-lenis-prevent>
+            {shorts.map(({ v, preview }) => (
+              <li>
+                <a class="vg-short" href={href(v.path)} aria-label={`Play: ${shortTakeTitle(v)}`} {...openVideoData(v)}>
+                  {preview ? (
+                    <>
+                      <video
+                        muted
+                        playsinline
+                        loop
+                        preload="none"
+                        poster={href(preview.poster)}
+                        aria-hidden="true"
+                        tabindex="-1"
+                        data-short-preview
+                      >
+                        <source src={href(preview.webm)} type="video/webm" />
+                        <source src={href(preview.mp4)} type="video/mp4" />
+                      </video>
+                      <span class="vg-short-shade" aria-hidden="true" />
+                    </>
+                  ) : (
+                    <LightLines />
+                  )}
+                  <span class="vg-short-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor" /></svg>
+                    <span class="vg-short-watch">Watch · {v.duration}</span>
+                  </span>
+                  <span class="vg-short-text">
+                    <span class="vg-short-title">{shortTakeTitle(v)}</span>
+                    <span class="vg-short-summary" aria-hidden="true">{v.summary}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 5. Closing CTA -->
+  <VideoCta />
+
+  <!-- The player overlay. Filled and opened by the script; closed, it holds no player. -->
+  {
+    first && (
+      <dialog class="vg-overlay" data-video-overlay data-lenis-prevent aria-labelledby="vg-overlay-title">
+        <div class="vg-sheet" data-overlay-sheet data-format={first.format}>
+          <div class="vg-sheet-bar" data-overlay-bar>
+            <button type="button" class="vg-close" data-overlay-close aria-label="Close video">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+          <div class="vpanel" data-overlay-panel data-format={first.format}>
+            <div
+              class="vg-player"
+              id="vg-overlay-player"
+              data-video-slug={first.slug}
+              data-youtube-id={first.youtubeId}
+              data-title={first.title}
+              data-format={first.format}
+              data-state="idle"
+            >
+              <div class="vg-player-frame" data-video-frame></div>
+            </div>
+            <VideoMeta
+              label={first.collectionLabel}
+              title={first.title}
+              summary={first.summary}
+              canonical={first.canonical}
+              titleId="vg-overlay-title"
+            />
+          </div>
+        </div>
+      </dialog>
+    )
+  }
+</VideoShell>
+
+<script>
+  import '../../scripts/video/video-gallery.ts';
+</script>
+
+<style is:global>
+  /* 1. Intro */
+  .vg-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-top: 72px;
+    padding-bottom: 44px;
+  }
+  .vg-intro h1 {
+    font-weight: 800;
+    font-size: clamp(2.25rem, 1.55rem + 3vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--vg-heading);
+  }
+  .vg-lead {
+    max-width: 600px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--vg-text);
+  }
+
+  /* 2. Featured film */
+  .vg-feat {
+    display: grid;
+    grid-template-columns: 58fr 42fr;
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 88px;
+    padding: 28px;
+    border: 1px solid var(--vg-panel-line);
+    border-radius: 24px;
+    background: var(--vg-panel);
+    box-shadow: var(--vg-rim);
+    color: #fff;
+  }
+  .vg-poster {
+    position: relative;
+    display: block;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid var(--line-dark);
+    border-radius: 16px;
+    background: radial-gradient(120% 90% at 50% 40%, var(--ink-raised) 0%, var(--ink-raised-2) 100%);
+    color: #fff;
+    text-decoration: none;
+  }
+  .vg-poster:focus-visible,
+  .vg-short:focus-visible {
+    outline: 3px solid var(--red-on-dark);
+    outline-offset: 3px;
+  }
+  .vg-poster-label {
+    position: absolute;
+    top: clamp(14px, 4.5cqi, 28px);
+    left: clamp(16px, 5cqi, 32px);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: clamp(10.5px, 1.8cqi, 13px);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--red-on-dark-label);
+  }
+  .vg-poster-title {
+    position: absolute;
+    left: clamp(16px, 5cqi, 32px);
+    right: clamp(16px, 5cqi, 32px);
+    bottom: clamp(14px, 5cqi, 30px);
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: clamp(1.05rem, 4.6cqi, 2.2rem);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+  .vg-poster-title .vg-coral {
+    display: block;
+  }
+  .vg-poster-play,
+  .vg-short-play {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--red-text);
+    color: #fff;
+    transition: scale var(--ix-base, 0.3s) var(--ix-ease, ease);
+  }
+  .vg-poster-play {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: clamp(52px, 13cqi, 76px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    box-shadow:
+      0 0 0 10px rgba(194, 54, 54, 0.2),
+      0 0 46px 12px rgba(232, 64, 64, 0.34);
+  }
+  .vg-poster-play svg {
+    width: 38%;
+    height: 38%;
+    margin-left: 6%;
+  }
+  .vg-feat-tag {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red-on-dark);
+  }
+  .vg .vg-feat h2 {
+    font-weight: 700;
+    font-size: clamp(1.5rem, 1.2rem + 1.1vw, 1.875rem);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: #fff;
+    /* Three lines in Montserrat; held while the fallback font shows, so the
+       text and buttons under it do not move when the web font arrives. */
+    min-height: 3.6em;
+  }
+  .vg-feat-text {
+    min-height: 4.8em;
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted-on-dark);
+  }
+  .vg-feat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    margin-top: 24px;
+  }
+  .vg-browse {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 15px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .vg-browse:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+  .vg-feat :is(.btn, .vg-browse):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  /* 3. Library */
+  .vg-library {
+    padding-bottom: 88px;
+    scroll-margin-top: calc(var(--header-h) + 24px);
+  }
+  .vg-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 24px 0 32px;
+  }
+  .vg-chip {
+    height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--vg-line-2);
+    border-radius: 999px;
+    background: var(--vg-chip-bg);
+    color: var(--vg-text);
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color var(--ix-fast) ease,
+      border-color var(--ix-fast) ease,
+      color var(--ix-fast) ease;
+  }
+  .vg-chip:hover {
+    border-color: var(--vg-chip-line-hover);
+    color: var(--vg-chip-text-hover);
+  }
+  .vg-chip[aria-pressed='true'] {
+    border-color: var(--vg-chip-on-bg);
+    background: var(--vg-chip-on-bg);
+    color: var(--vg-chip-on-text);
+  }
+  .vg-chip:focus-visible,
+  .vg-close:focus-visible {
+    outline: 3px solid var(--red-text);
+    outline-offset: 3px;
+  }
+  .vg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vg-grid > li[hidden],
+  .vg [data-shorts][hidden] {
+    display: none;
+  }
+
+  /* 4. Short takes */
+  .vg-shorts {
+    margin-bottom: 88px;
+    padding: 52px 44px;
+    border: 1px solid var(--vg-band-line);
+    border-radius: 24px;
+    background: var(--vg-band);
+    color: #fff;
+  }
+  .vg .vg-shorts h2 {
+    font-size: clamp(1.6rem, 1.3rem + 1.3vw, 2.125rem);
+    color: #fff;
+  }
+  .vg-shorts-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    /* Room for the lifted card: nothing clips it. */
+    margin: 20px 0 -12px;
+    padding: 12px 0;
+    overflow: visible;
+    list-style: none;
+  }
+  .vg-short {
+    position: relative;
+    display: block;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid var(--line-dark);
+    border-radius: 16px;
+    background: var(--ink-raised);
+    color: #fff;
+    text-decoration: none;
+  }
+  .vg-short video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  /* Keeps the title readable over any frame. */
+  .vg-short-shade {
+    position: absolute;
+    inset: 55% 0 0;
+    background: linear-gradient(to bottom, transparent, rgba(13, 13, 13, 0.85));
+    pointer-events: none;
+  }
+  /* Hover and keyboard focus look the same. --open drives the "Watch" label
+     and the summary; touch screens keep both open (see below). */
+  .vg-short {
+    --open: 0;
+    --pill-bg: var(--red-text);
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.35s ease,
+      filter 0.35s ease,
+      border-color 0.25s ease;
+  }
+  .vg-short:focus-visible {
+    --open: 1;
+    --pill-bg: #e84040;
+    border-color: #e84040;
+  }
+  @media (hover: hover) {
+    .vg-short:hover {
+      --open: 1;
+      --pill-bg: #e84040;
+      border-color: #e84040;
+    }
+  }
+  @media (hover: none) {
+    .vg-short {
+      --open: 1;
+    }
+  }
+  .vg .vg-short-play {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding-inline: calc(8px + var(--open) * 4px);
+    border-radius: 999px;
+    background: var(--pill-bg);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+    transition:
+      padding 0.35s ease,
+      background-color 0.35s ease;
+  }
+  .vg-short-play svg {
+    flex: none;
+    margin-left: 1px;
+  }
+  .vg-short-watch {
+    max-width: calc(var(--open) * 80px);
+    margin-left: calc(var(--open) * 6px);
+    overflow: hidden;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 40px;
+    white-space: nowrap;
+    opacity: var(--open);
+    transition:
+      max-width 0.35s ease,
+      margin-left 0.35s ease,
+      opacity 0.35s ease;
+  }
+  .vg-short-text {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 18px;
+    display: block;
+  }
+  .vg-short-title {
+    display: block;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .vg-short-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    max-height: calc(var(--open) * 60px);
+    margin-top: calc(var(--open) * 6px);
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #c9c9d6;
+    opacity: var(--open);
+    transition:
+      max-height 0.4s ease,
+      margin-top 0.4s ease,
+      opacity 0.4s ease;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .vg-poster:hover .vg-poster-play {
+      scale: 1.08;
+    }
+  }
+  /* The lift and the dimmed neighbors: wide layouts only (phones swipe the row). */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 600.02px) {
+    .vg-shorts-row:has(.vg-short:focus-visible) .vg-short:not(:focus-visible) {
+      opacity: 0.45;
+      filter: saturate(0.6);
+      transform: scale(0.97);
+      transition:
+        transform 0.35s ease,
+        opacity 0.35s ease,
+        filter 0.35s ease,
+        border-color 0.25s ease;
+    }
+    .vg-short:focus-visible {
+      z-index: 2;
+      transform: scale(1.06) translateY(-6px);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) and (min-width: 600.02px) {
+    .vg-shorts-row:hover .vg-short:not(:hover) {
+      opacity: 0.45;
+      filter: saturate(0.6);
+      transform: scale(0.97);
+      transition:
+        transform 0.35s ease,
+        opacity 0.35s ease,
+        filter 0.35s ease,
+        border-color 0.25s ease;
+    }
+    .vg-shorts-row .vg-short:hover {
+      z-index: 2;
+      opacity: 1;
+      filter: none;
+      transform: scale(1.06) translateY(-6px);
+      transition:
+        transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.35s ease,
+        filter 0.35s ease,
+        border-color 0.25s ease;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vg-poster-play,
+    .vg-short,
+    .vg .vg-short-play,
+    .vg-short-watch,
+    .vg-short-summary,
+    .vg-chip {
+      transition: none;
+    }
+  }
+
+  /* The overlay */
+  .vg-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 12px 16px 24px;
+    border: 0;
+    background: transparent;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .vg-overlay[open] {
+    display: grid;
+  }
+  .vg-overlay::backdrop {
+    background: rgba(5, 5, 7, 0.88);
+  }
+  /* As wide as the design allows, and no taller than the screen: the width
+     follows the height left for the player (the bar and the meta block take
+     roughly 290px). A short keeps most of the height for its picture; the
+     rest of its meta block is a short scroll away. */
+  .vg-sheet {
+    width: min(100%, 960px, max(300px, (100dvh - 290px) * 16 / 9));
+    margin: auto;
+  }
+  .vg-sheet[data-format='short'] {
+    width: min(100%, 420px, max(240px, (100dvh - 250px) * 9 / 16));
+  }
+  .vg-sheet-bar {
+    display: flex;
+    justify-content: flex-end;
+    padding-bottom: 8px;
+  }
+  .vg-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: var(--vg-panel);
+    color: #fff;
+    cursor: pointer;
+  }
+  .vg-close:is(:hover, :focus-visible) {
+    border-color: #fff;
+  }
+  .vg-close:focus-visible {
+    outline-color: #fff;
+  }
+  .vg-player {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+  .vg-player[data-format='short'] {
+    aspect-ratio: 9 / 16;
+  }
+  .vg-player-frame {
+    position: absolute;
+    inset: 0;
+  }
+  .vg-player iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .vg-player .vp-error {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 0.6rem;
+    padding: 1.5rem;
+    text-align: center;
+    background: var(--ink-raised);
+    color: var(--muted-on-dark);
+  }
+  .vg-player .vp-error a {
+    color: var(--red-on-dark);
+    font-family: var(--font-head);
+    font-weight: 700;
+  }
+  /* The page behind the open overlay does not scroll. */
+  html.video-open {
+    overflow: hidden;
+  }
+
+  @media (max-width: 1024px) {
+    .vg-shorts-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 900px) {
+    .vg-feat {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+  }
+  @media (max-width: 479.98px) {
+    .vg-overlay {
+      padding-inline: 8px;
+    }
+  }
+  @media (max-width: 600px) {
+    .vg-intro {
+      padding-top: 48px;
+      padding-bottom: 32px;
+    }
+    .vg-feat {
+      margin-bottom: 64px;
+      padding: 16px 16px 24px;
+    }
+    .vg-library {
+      padding-bottom: 64px;
+    }
+    .vg-shorts {
+      margin-bottom: 64px;
+      padding: 32px 0 32px 20px;
+    }
+    .vg-shorts h2 {
+      padding-right: 20px;
+    }
+    /* Phones: one row to swipe through, snapping card by card. */
+    .vg-shorts-row {
+      display: flex;
+      gap: 14px;
+      margin: 12px 0 0;
+      padding: 12px 20px 12px 4px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .vg-shorts-row > li {
+      flex: none;
+      width: min(62vw, 240px);
+      scroll-snap-align: start;
+    }
+  }
+</style>
