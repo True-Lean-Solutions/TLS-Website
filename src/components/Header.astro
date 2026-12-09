@@ -222,11 +222,20 @@ const menuId = (label: string) => `menu-${label.toLowerCase().replace(/\s+/g, '-
     scale: 0.94;
     transform-origin: left center;
   }
+  /* The bar is wider than the page's 1200px content column (Hemang,
+     2026-12-10): on large screens the lockup and the CTA move out toward the
+     edges instead of leaving wide empty black margins. */
   .bar {
     display: flex;
     align-items: center;
     gap: 1.25rem;
     min-height: var(--header-h);
+    max-width: 1800px;
+  }
+  @media (min-width: 1241px) {
+    .bar {
+      padding-inline: clamp(var(--gutter), 3vw, 56px);
+    }
   }
   /* Nav centered between the lockup (left) and the actions (right) */
   .primary-nav {
