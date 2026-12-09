@@ -1,0 +1,87 @@
+---
+/**
+ * "Share role": shares or copies the link to a role's own page
+ * (src/scripts/careers.ts). `size="lg"` sits beside a button in a hero.
+ */
+import { canonicalUrl } from '../../data/site';
+import { jobPath, type Job } from '../../data/careers';
+
+interface Props {
+  job: Pick<Job, 'ref' | 'title'>;
+  size?: 'sm' | 'lg';
+}
+const { job, size = 'sm' } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['role-share', size === 'lg' && 'role-share--lg']}
+  data-role-share
+  data-url={canonicalUrl(jobPath(job))}
+  data-title={job.title}
+>
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+    ><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg
+  >
+  <span class="role-share-idle">Share role</span>
+  <span class="role-share-done" aria-hidden="true">Link copied</span>
+  <span class="visually-hidden">: {job.title}</span>
+</button>
+
+<script>
+  import '../../scripts/careers';
+</script>
+
+<style>
+  .role-share {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-2);
+    font: 600 0.8rem/1 var(--font-head);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .role-share--lg {
+    min-height: 48px;
+    padding: 0.7rem 1.3rem;
+    border-color: var(--border-2);
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+  .role-share:hover {
+    color: var(--ink);
+    border-color: var(--border-2);
+  }
+  .role-share--lg:hover {
+    border-color: var(--ink);
+  }
+  .role-share:focus-visible {
+    outline: 2px solid var(--blue-text);
+    outline-offset: 2px;
+  }
+  .role-share-done {
+    display: none;
+  }
+  .role-share[data-copied] {
+    color: #166534;
+    border-color: rgba(22, 163, 74, 0.45);
+    background: #f0f9f3;
+  }
+  .role-share[data-copied] .role-share-idle {
+    display: none;
+  }
+  .role-share[data-copied] .role-share-done {
+    display: inline;
+  }
+</style>

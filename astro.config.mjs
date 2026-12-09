@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { closedJobPaths } from './src/data/careers.ts';
 
 // Canonical URLs always use the production domain, regardless of where the
 // build is served from (see CLAUDE.md § Stack and commands).
@@ -34,5 +35,7 @@ export default defineConfig({
   base: BASE,
   trailingSlash: 'always',
   redirects,
-  integrations: [sitemap()],
+  // A role no longer open keeps its page for links already shared, but
+  // leaves the sitemap (src/data/careers.ts).
+  integrations: [sitemap({ filter: (page) => !closedJobPaths.some((p) => page === SITE + p) })],
 });
