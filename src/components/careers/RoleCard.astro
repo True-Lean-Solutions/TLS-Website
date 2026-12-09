@@ -1,0 +1,385 @@
+---
+/**
+ * One open role, as a card in a role list (an <li>: put it in a <ul> with
+ * data-reveal="stagger"). The title links to the role's own page.
+ *
+ * expandable: "View full description" opens the whole JD in place (the
+ *   Technology Strategy section). Otherwise the card ends with a link to the
+ *   role page (/careers/).
+ * The card's id is the role's reference (#jd-1025), so a link can land on it.
+ */
+import Icon from '../Icon.astro';
+import RoleShare from './RoleShare.astro';
+import RoleStatus from './RoleStatus.astro';
+import type { IconName } from '../iconTypes';
+import { href } from '../../data/site';
+import { jobPath, type Job } from '../../data/careers';
+
+interface Props {
+  job: Job;
+  expandable?: boolean;
+  /** The title's heading level: 2 when the list is the page's main content. */
+  level?: 2 | 3;
+}
+const { job: j, expandable = false, level = 3 } = Astro.props;
+const H = level === 2 ? 'h2' : 'h3';
+const H4 = level === 2 ? 'h3' : 'h4';
+const icons: Record<string, IconName> = { Location: 'compass', Engagement: 'briefcase', Experience: 'clock' };
+const page = href(jobPath(j));
+---
+
+<li class="role ix-card ix-card--quiet" id={j.ref.toLowerCase()}>
+  <div class="role-top">
+    <RoleStatus active={j.active} />
+    <span class="role-ref">{j.ref}</span>
+    <RoleShare job={j} />
+  </div>
+  <H class="role-title"><a href={page}>{j.title}</a></H>
+  {j.platform && <p class="role-platform">{j.platform}</p>}
+  <ul class="role-meta" aria-label="Role details">
+    {
+      j.facts.slice(0, 3).map((fa) => (
+        <li>
+          <Icon name={icons[fa.label] ?? 'check'} size={15} />
+          <span class="visually-hidden">{fa.label}: </span>
+          {fa.value}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="role-summary">{j.about[0]}</p>
+  {
+    expandable ? (
+      <details class="role-more">
+        <summary>
+          <span class="role-open">View full description</span>
+          <span class="role-close">Hide full description</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div class="role-full">
+          {j.about.slice(1).map((para) => (
+            <p class="role-summary">{para}</p>
+          ))}
+          {j.facts.length > 3 && (
+            <dl class="role-facts">
+              {j.facts.slice(3).map((fa) => (
+                <div>
+                  <dt>{fa.label}</dt>
+                  <dd>{fa.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div class="role-body">
+            {j.sections.map((sec) => (
+              <div class="role-sec">
+                <H4>{sec.heading}</H4>
+                <ul>
+                  {sec.items.map((it) => (
+                    <li>
+                      <Icon name="check" size={16} />
+                      <span>{it}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          {j.skills.length > 0 && (
+            <div class="role-skills">
+              <H4>Core skills</H4>
+              <ul>
+                {j.skills.map((sk) => (
+                  <li>{sk}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <a class="role-link" href={page}>
+            Open the role's own page<span class="visually-hidden">: {j.title}</span>
+            <span class="role-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </details>
+    ) : (
+      <a class="role-link role-link--foot" href={page}>
+        View full role<span class="visually-hidden">: {j.title}</span>
+        <span class="role-arrow" aria-hidden="true">→</span>
+      </a>
+    )
+  }
+</li>
+
+<style>
+  .role {
+    --role-green: #16a34a;
+    position: relative;
+    padding: 1.6rem 1.75rem 1.4rem;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #f6fcf8, #fff 40%);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    scroll-margin-top: calc(var(--header-h, 72px) + 24px);
+  }
+  /* A thin live edge on the left: this role is open. */
+  .role::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 22px;
+    bottom: 22px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, var(--role-green), rgba(22, 163, 74, 0.3));
+  }
+  .role-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+  }
+  .role-ref {
+    margin-left: auto;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--text-2);
+  }
+  .role-title {
+    margin: 0.95rem 0 0.35rem;
+    font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+    line-height: 1.25;
+  }
+  .role-title a {
+    color: var(--ink);
+    text-decoration: none;
+    background: linear-gradient(var(--red), var(--red)) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.3s ease;
+  }
+  .role-title a:hover {
+    background-size: 100% 2px;
+  }
+  .role-title a:focus-visible {
+    outline: 3px solid var(--red-text);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .role-platform {
+    margin-top: -0.15rem;
+    color: var(--blue-text);
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .role-meta {
+    list-style: none;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    color: var(--text-2);
+    font-size: 0.9rem;
+  }
+  .role-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .role-meta :global(svg) {
+    flex: none;
+    color: var(--blue-text);
+  }
+  .role-summary {
+    max-width: 75ch;
+    color: var(--text-2);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .role > .role-summary {
+    margin-top: 0.85rem;
+  }
+  .role-full > .role-summary {
+    margin-top: 0.4rem;
+  }
+  .role-more {
+    margin-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .role-more summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    margin-top: 0.35rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--red-text);
+    cursor: pointer;
+    list-style: none;
+  }
+  .role-more summary::-webkit-details-marker {
+    display: none;
+  }
+  .role-more summary:focus-visible {
+    outline: 3px solid var(--red-text);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .role-more summary svg {
+    transition: transform var(--ix-fast, 0.2s) ease;
+  }
+  .role-more[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .role-close,
+  .role-more[open] .role-open {
+    display: none;
+  }
+  .role-more[open] .role-close {
+    display: inline;
+  }
+  .role-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 0.75rem 2.25rem;
+    margin: 1rem 0 0.4rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: 14px;
+    background: #f5fafd;
+    border: 1px solid #dcecf7;
+  }
+  .role-facts dt {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .role-facts dd {
+    margin: 0.15rem 0 0;
+    color: var(--ink);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .role-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 1.25rem 2.25rem;
+    margin-top: 0.8rem;
+    padding: 0.6rem 0 0.4rem;
+  }
+  .role-sec :is(h3, h4),
+  .role-skills :is(h3, h4) {
+    margin-bottom: 0.6rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .role-sec ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .role-sec li {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    gap: 0.6rem;
+    color: var(--text-2);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .role-sec li :global(svg) {
+    margin-top: 0.25rem;
+    color: var(--role-green);
+  }
+  .role-skills {
+    margin-top: 1.2rem;
+  }
+  .role-skills ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .role-skills li {
+    padding: 0.32rem 0.75rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--border-2);
+    color: var(--ink);
+    font-size: 0.85rem;
+  }
+  .role-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    margin-top: 1rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--red-text);
+    text-decoration: none;
+  }
+  .role-link--foot {
+    width: 100%;
+    margin-top: 1rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--border);
+  }
+  .role-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .role-link:focus-visible {
+    outline: 3px solid var(--red-text);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .role-arrow {
+    transition: transform var(--ix-fast, 0.2s) ease;
+  }
+  .role-link:hover .role-arrow {
+    transform: translateX(3px);
+  }
+  /* A role opened from a shared link: a brief ring so the eye finds it. */
+  .role.is-linked {
+    animation: role-linked 2.4s ease-out 0.3s 1;
+  }
+  @keyframes role-linked {
+    0% {
+      box-shadow:
+        var(--shadow),
+        0 0 0 0 rgba(22, 163, 74, 0.55);
+    }
+    100% {
+      box-shadow:
+        var(--shadow),
+        0 0 0 14px transparent;
+    }
+  }
+  @media (max-width: 600px) {
+    .role {
+      padding: 1.3rem 1.2rem 1.1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .role.is-linked {
+      animation: none;
+    }
+    .role-arrow {
+      transition: none;
+    }
+  }
+</style>

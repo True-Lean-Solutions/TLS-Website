@@ -1,0 +1,89 @@
+---
+/**
+ * Careers: every open role (Hemang, 2026-12-09), each card linking to the
+ * role's own page (/careers/<ref>/). No reference image: the layout is the
+ * Technology Strategy page's "Open roles" section on a text-only page hero
+ * (docs/decisions.md, 2026-12-09). Content: src/data/careers.ts.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import Button from '../../components/Button.astro';
+import RoleCard from '../../components/careers/RoleCard.astro';
+import RolesApply from '../../components/careers/RolesApply.astro';
+import { site } from '../../data/site';
+import { activeJobs, jobMail } from '../../data/careers';
+
+const PATH = '/careers/';
+const title = `Careers: Open Roles | ${site.name}`;
+const description = `The roles ${site.name} is hiring for now, each with its full job description. Read the role, then email us your resume.`;
+const n = activeJobs.length;
+---
+
+<BaseLayout title={title} description={description} path={PATH} breadcrumbs={[{ name: 'Careers', path: PATH }]}>
+  <section class="page-hero cr-hero">
+    <div class="wrap" data-reveal="load">
+      <Eyebrow label="Careers" />
+      {
+        n > 0 ? (
+          <>
+            <h1>
+              Open roles, <span class="hl">hiring now.</span>
+            </h1>
+            <p class="lede">
+              We're hiring for {n === 1 ? 'this client engagement' : 'these client engagements'} now. Read the full role, then send us your
+              resume.
+            </p>
+          </>
+        ) : (
+          <>
+            <h1>Careers</h1>
+            <p class="lede">
+              There are no open roles right now. You can still send your resume to <a href={jobMail(site.email)}>{site.email}</a>.
+            </p>
+            <div class="cta">
+              <Button href={jobMail(site.email)} variant="primary" arrow external>
+                Mail Us
+              </Button>
+            </div>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    n > 0 && (
+      <section class="section" id="roles" data-roles-anchor aria-label="Open roles">
+        <div class="wrap">
+          <ul class="cr-list" data-reveal="stagger">
+            {activeJobs.map((j) => (
+              <RoleCard job={j} level={2} />
+            ))}
+          </ul>
+          <RolesApply />
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .cr-hero {
+    background:
+      radial-gradient(45% 70% at 8% 20%, rgba(22, 163, 74, 0.09), transparent 60%),
+      radial-gradient(50% 70% at 92% 10%, var(--blue-tint), transparent 60%);
+  }
+  .hl {
+    color: var(--red);
+  }
+  .cr-hero .lede a {
+    color: var(--blue-text);
+  }
+  .cr-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+  }
+</style>

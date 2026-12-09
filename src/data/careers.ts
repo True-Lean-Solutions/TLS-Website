@@ -1,0 +1,278 @@
+/**
+ * Open roles: the "Open roles" section of the Technology Strategy page,
+ * the /careers/ page, and one page per role at /careers/<ref>/ (for example
+ * /careers/jd-1025/), each with JobPosting structured data.
+ *
+ * source: the job descriptions in Hemang's "Website JD" folder (2026-12-09):
+ *   JD-1025 Senior ERP Functional Lead.docx
+ *   JD-1026 D365 FO Solution Architect.docx
+ *   JD-1027 D365 FO Functional Consultant Finance.docx
+ * Copied as written. Each file's "ENGAGEMENT TERMS" block (fees, conversion
+ * and payment terms) is marked "Internal – for partner and client review
+ * only. Not for distribution to candidates." and is never published.
+ *
+ * A role shows only while `active` is true. With no active role the
+ * Technology Strategy section, and its entry in the page's section rail,
+ * disappears, and /careers/ says there are no open roles. An inactive role
+ * keeps its page, so a link already shared still opens: it says the role is
+ * no longer open, is marked noindex and is left out of the sitemap.
+ */
+export interface JobFact {
+  label: string;
+  value: string;
+}
+
+export interface JobSection {
+  heading: string;
+  items: string[];
+}
+
+export interface Job {
+  /** The JD's reference, e.g. "JD-1025". Also the card's anchor. */
+  ref: string;
+  title: string;
+  /** The line under the title, e.g. the platform. */
+  platform?: string;
+  active: boolean;
+  /** The JD's header table, in its order. The first three show on the card. */
+  facts: JobFact[];
+  /** "About the role": the first paragraph shows on the card. */
+  about: string[];
+  sections: JobSection[];
+  skills: string[];
+  /** The day the role was first published on the site (JobPosting datePosted). */
+  posted: string;
+  /** JobPosting structured data only; the page shows the JD's own wording. */
+  employmentType: ('FULL_TIME' | 'CONTRACTOR')[];
+  /** Where the role is based (on-site or hybrid). */
+  place?: { locality: string; region: string; country: string };
+  /** A remote role: the country the candidate must be in. */
+  remoteCountry?: string;
+}
+
+const D365 = 'Microsoft Dynamics 365 Finance & Operations';
+
+export const jobs: Job[] = [
+  {
+    ref: 'JD-1025',
+    title: 'Senior ERP Functional Lead',
+    platform: D365,
+    active: true,
+    posted: '2026-12-09',
+    employmentType: ['CONTRACTOR'],
+    place: { locality: 'Addison', region: 'TX', country: 'US' },
+    facts: [
+      { label: 'Location', value: 'Addison, TX (Dallas area) – Hybrid' },
+      { label: 'Engagement', value: 'Contract to Hire (conversion to full-time after 6–12 months)' },
+      { label: 'Experience', value: '7+ years ERP, including 5+ years hands-on D365 F&O' },
+      { label: 'Work Authorization', value: 'US Citizen or Green Card holder' },
+      { label: 'Travel', value: 'Less than one week per month, domestic and international' },
+    ],
+    about: [
+      'Our client, a global industrial manufacturer headquartered in Dallas, is transforming how it operates on Microsoft Dynamics 365 Finance & Operations. This role leads the functional delivery of D365 F&O implementations, enhancements and process-improvement initiatives, acting as the bridge between business stakeholders, internal IT and implementation partners from requirements through go-live and stabilization.',
+      'The ideal candidate pairs deep D365 F&O expertise with knowledge of manufacturing or project-based businesses, builds credibility with stakeholders, challenges assumptions constructively, and drives projects to successful outcomes.',
+    ],
+    sections: [
+      {
+        heading: 'Key responsibilities',
+        items: [
+          'Lead the functional delivery of assigned D365 F&O projects, enhancements and business-improvement initiatives',
+          'Serve as the primary functional lead between business stakeholders, implementation partners and IT',
+          'Facilitate requirements workshops and solution design sessions, translating business needs into practical, scalable ERP solutions',
+          'Document current- and future-state processes, functional designs, user stories, use cases and acceptance criteria',
+          'Review and validate designs from internal teams and partners, promoting standard functionality where appropriate',
+          'Hold implementation partners accountable for deliverables, quality and timelines, escalating risks and issues early',
+          'Coordinate functional testing, defect management, deployment planning, cutover and hypercare',
+          'Drive process standardization across Finance, Supply Chain, Manufacturing and Operations',
+        ],
+      },
+      {
+        heading: 'Required qualifications',
+        items: [
+          'Bachelor’s degree in Engineering, Finance, Supply Chain, Business Administration or a related field, or equivalent experience',
+          '5+ years of hands-on Microsoft Dynamics 365 Finance & Operations experience',
+          '7+ years of ERP implementation, enhancement and support experience',
+          'Experience leading functional workstreams or solution delivery on ERP projects',
+          'Strong understanding of manufacturing, supply chain, procurement, inventory, operations and financial processes',
+          'Proven ability to produce requirements, functional designs, test scripts and process documentation',
+          'Excellent communication with technical and non-technical audiences, including executive-ready presentations',
+          'Strong proficiency in Excel and Visio',
+        ],
+      },
+      {
+        heading: 'Preferred qualifications',
+        items: [
+          'Industrial, engineered-to-order, make-to-stock or project manufacturing experience',
+          'Warehouse management, production control, planning, costing and shop floor processes',
+          'ERP integrations, ISV solutions and data migration',
+          'Azure DevOps and Agile delivery',
+          'Consulting background in ERP delivery or business transformation',
+          'Microsoft D365 Finance, Supply Chain Management or Manufacturing certification',
+        ],
+      },
+    ],
+    skills: [
+      'D365 F&O',
+      'Functional Leadership',
+      'Solution Design',
+      'Fit-Gap Analysis',
+      'Requirements Workshops',
+      'User Stories',
+      'UAT & Testing',
+      'Cutover & Hypercare',
+      'Partner Management',
+      'Process Improvement',
+    ],
+  },
+  {
+    ref: 'JD-1026',
+    title: 'D365 F&O Solution Architect',
+    platform: D365,
+    active: true,
+    posted: '2026-12-09',
+    employmentType: ['CONTRACTOR'],
+    place: { locality: 'Addison', region: 'TX', country: 'US' },
+    facts: [
+      { label: 'Location', value: 'Addison, TX (Dallas area) – Hybrid' },
+      { label: 'Engagement', value: 'Contract to Hire (conversion to full-time after 6–12 months)' },
+      { label: 'Experience', value: '10+ years ERP, including 7+ years hands-on D365 F&O' },
+      { label: 'Work Authorization', value: 'US Citizen or Green Card holder' },
+      { label: 'Travel', value: 'Less than one week per month, domestic and international' },
+    ],
+    about: [
+      'Our client, a global industrial manufacturer headquartered in Dallas, is seeking an ERP Solution Architect to own the quality, integrity and timely delivery of its Dynamics 365 Finance & Operations solutions across the enterprise.',
+      'You will provide solution leadership across the ERP project portfolio, guide a team of senior and junior functional leads, and continue building the client’s reusable D365 template so that future projects, sites and rollouts are delivered faster and more consistently.',
+    ],
+    sections: [
+      {
+        heading: 'Key responsibilities',
+        items: [
+          'Own the overall quality and integrity of ERP solution designs across assigned projects',
+          'Establish design principles, solution standards and governance for ERP delivery',
+          'Lead the development and refinement of the D365 template: processes, configuration, integration patterns, controls, data standards and reusable deliverables',
+          'Provide architecture guidance to functional leads, technical teams, business stakeholders and implementation partners',
+          'Review functional specifications, solution options, test scope and deployment readiness',
+          'Challenge customization requests that add complexity or technical debt without business value',
+          'Identify cross-project dependencies, design conflicts and risks, and contribute to go/no-go decisions',
+          'Evaluate ISV solutions and integrations, and support acquisition integrations and rollout planning',
+        ],
+      },
+      {
+        heading: 'Required qualifications',
+        items: [
+          'Bachelor’s degree in Information Systems, Computer Science, Engineering, Finance, Supply Chain or a related field, or equivalent experience',
+          '10+ years of ERP implementation, enhancement and business applications experience',
+          '7+ years of hands-on D365 F&O experience (or equivalent enterprise ERP; D365 F&O strongly preferred)',
+          'Experience as a Solution Architect, Lead Functional Consultant or Solution Lead on ERP implementations',
+          'Design leadership across multiple areas: Finance, Supply Chain, Procurement, Inventory, Manufacturing, Planning, Warehouse or Project Operations',
+          'Experience governing designs produced by internal teams and external partners',
+          'Track record on large-scale rollouts, acquisitions, migrations or transformation programs',
+          'Strong stakeholder management, facilitation and influence without direct authority',
+        ],
+      },
+      {
+        heading: 'Preferred qualifications',
+        items: [
+          'Global or multi-site manufacturing ERP deployments',
+          'Middleware, data migration, master data governance, reporting and analytics',
+          'Experience running an architecture review board or design authority',
+          'Experience building ERP templates or global process models',
+          'Microsoft Certified: Dynamics 365 Solution Architect Expert; TOGAF or Agile certifications a plus',
+        ],
+      },
+    ],
+    skills: [
+      'D365 F&O',
+      'Solution Architecture',
+      'Design Governance',
+      'ERP Template Design',
+      'Integration Patterns',
+      'Data Migration',
+      'Finance & SCM',
+      'Manufacturing',
+      'Stakeholder Leadership',
+      'Partner Oversight',
+    ],
+  },
+  {
+    ref: 'JD-1027',
+    title: 'D365 F&O Functional Consultant – Finance',
+    platform: D365,
+    active: true,
+    posted: '2026-12-09',
+    employmentType: ['FULL_TIME'],
+    remoteCountry: 'MX',
+    facts: [
+      { label: 'Location', value: 'Mexico – Remote' },
+      { label: 'Engagement', value: 'Full-Time' },
+      { label: 'Experience', value: '5–8 years D365 F&O, including 2+ years in application support' },
+      { label: 'Working Hours', value: '9:00 AM – 6:00 PM Central Time, Monday–Friday, with rotating on-call' },
+      { label: 'Work Authorization', value: 'Based in Mexico and authorized to work in Mexico' },
+    ],
+    about: [
+      'Our client, a global industrial manufacturer, is looking for a Finance specialist to serve as the primary Finance consultant for its live Dynamics 365 Finance & Operations environment.',
+      'You will resolve L2/L3 Finance incidents, deliver change and enhancement requests, and partner with a Supply Chain consultant and a support team in India, using your working knowledge of SCM to trace how operational transactions reach the ledger.',
+    ],
+    sections: [
+      {
+        heading: 'Key responsibilities',
+        items: [
+          'Resolve L2 and L3 Finance incidents within SLA, identifying root cause and escalating code defects with clear reproduction steps',
+          'Support month-, quarter- and year-end close across GL, AP, AR, Fixed Assets, Cash & Bank, Tax and Budgeting',
+          'Troubleshoot financial dimensions, posting profiles, ledger journals, intercompany transactions and bank reconciliation',
+          'Trace procure-to-pay, order-to-cash and inventory transactions through to the general ledger with the SCM consultant',
+          'Assess business impact to prioritize incidents and changes, and communicate status clearly',
+          'Run structured end-of-shift handovers with the teams in Mexico and India',
+          'Deliver change requests end to end: requirements, fit-gap, functional design, configuration, UAT and go-live',
+          'Manage Microsoft one-version updates through regression testing and post-update validation, and maintain runbooks and knowledge articles',
+        ],
+      },
+      {
+        heading: 'Required qualifications',
+        items: [
+          '5–8 years of D365 F&O experience, including at least 2 years in application support',
+          'Deep functional expertise in D365 F&O Finance: GL, AP, AR, Fixed Assets, Cash & Bank, Tax, Budgeting and financial dimensions',
+          'Working knowledge of SCM: Procurement, Sales, Inventory and costing',
+          'Understanding of Procure-to-Pay, Order-to-Cash and Record-to-Report flows',
+          'Hands-on L2/L3 support in an ITSM tool such as Azure DevOps, ServiceNow or Jira',
+          'Experience supporting clients from a distributed, multi-time-zone team',
+          'Ability to write functional design documents and UAT scripts',
+          'Fluent written and spoken English and confidence working directly with US stakeholders',
+        ],
+      },
+      {
+        heading: 'Preferred qualifications',
+        items: [
+          'Microsoft certification MB-310 (Finance)',
+          'Project Management and Accounting: contracts, WIP, billing rules, revenue recognition and forecasting',
+          'Exposure to US clients, US GAAP and US tax requirements',
+          'Data management framework, Power Platform, or banking and tax integrations',
+        ],
+      },
+    ],
+    skills: [
+      'D365 F&O Finance',
+      'General Ledger',
+      'AP / AR',
+      'Fixed Assets',
+      'Month-End Close',
+      'L2/L3 Support',
+      'Fit-Gap',
+      'Functional Design',
+      'UAT',
+      'SCM Integration',
+    ],
+  },
+];
+
+export const activeJobs = jobs.filter((j) => j.active);
+
+/** A role's own page, e.g. /careers/jd-1025/ (pass through href() for links). */
+export const jobPath = (j: Pick<Job, 'ref'>) => `/careers/${j.ref.toLowerCase()}/`;
+
+/** The pages of roles no longer open: kept for shared links, out of the sitemap. */
+export const closedJobPaths = jobs.filter((j) => !j.active).map(jobPath);
+
+/** "Mail Us": an email to the site address, the role named in the subject. */
+export const jobMail = (email: string, j?: Pick<Job, 'ref' | 'title'>) =>
+  `mailto:${email}?subject=${encodeURIComponent(j ? `Application: ${j.ref} ${j.title}` : 'Job application: ')}`;

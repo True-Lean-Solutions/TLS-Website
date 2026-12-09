@@ -1,0 +1,106 @@
+---
+/**
+ * How to apply: a dark strip with the "Mail Us" button (Hemang, 2026-12-09;
+ * v2.3 §09's email CTA is "Email Us", see docs/decisions.md), then the equal
+ * opportunity line. With `job`, the email's subject names that role.
+ */
+import Button from '../Button.astro';
+import Icon from '../Icon.astro';
+import { site } from '../../data/site';
+import { activeJobs, jobMail, type Job } from '../../data/careers';
+
+interface Props {
+  job?: Pick<Job, 'ref' | 'title'>;
+  /** The strip's heading level: 3 inside a section that has its own h2. */
+  level?: 2 | 3;
+}
+const { job, level = 2 } = Astro.props;
+const H = level === 3 ? 'h3' : 'h2';
+const mail = jobMail(site.email, job);
+const example = job?.ref ?? activeJobs[0]?.ref;
+---
+
+<div class="roles-apply" data-reveal>
+  <span class="roles-apply-tile" aria-hidden="true">
+    <Icon name="mail" size={22} />
+  </span>
+  <div class="roles-apply-copy">
+    <H class="roles-apply-title">Think you're a fit?</H>
+    <p>
+      Send your resume and a short note to <a href={mail}>{site.email}</a>{
+        job ? (
+          <>, with {job.ref} in the subject line.</>
+        ) : example ? (
+          <>, with the role's reference (for example {example}) in the subject line.</>
+        ) : (
+          '.'
+        )
+      }
+    </p>
+  </div>
+  <Button href={mail} variant="primary" arrow external>Mail Us</Button>
+</div>
+<p class="roles-eeo">{site.name} is an equal opportunity employer.</p>
+
+<style>
+  .roles-apply {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.1rem 1.5rem;
+    margin-top: 1.6rem;
+    padding: 1.5rem 1.75rem;
+    border-radius: 20px;
+    background: var(--ink);
+    color: #fff;
+    box-shadow: var(--shadow-m);
+  }
+  .roles-apply-tile {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(145deg, #e47474, var(--red));
+    box-shadow: 0 12px 24px -12px var(--red);
+  }
+  .roles-apply-copy {
+    flex: 1 1 320px;
+  }
+  .roles-apply-title {
+    margin-bottom: 0.25rem;
+    font-size: 1.15rem;
+    color: #fff;
+  }
+  .roles-apply p {
+    color: #c7cedc;
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+  .roles-apply p a {
+    color: #fff;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  .roles-apply p a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .roles-eeo {
+    margin-top: 1rem;
+    color: var(--text-2);
+    font-size: 0.88rem;
+  }
+  @media (max-width: 600px) {
+    .roles-apply {
+      padding: 1.3rem 1.2rem;
+    }
+    .roles-apply :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

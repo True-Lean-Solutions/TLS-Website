@@ -1,0 +1,73 @@
+---
+/** "Actively hiring" (a pulsing green dot) or, for a role no longer open, "Position closed". */
+interface Props {
+  active: boolean;
+}
+const { active } = Astro.props;
+---
+
+<span class:list={['role-status', !active && 'is-closed']}>
+  <span class="role-dot" aria-hidden="true"></span>
+  {active ? 'Actively hiring' : 'Position closed'}
+</span>
+
+<style>
+  .role-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.32rem 0.75rem 0.32rem 0.6rem;
+    border-radius: 999px;
+    background: #ecf8f0;
+    border: 1px solid #b9e3c7;
+    color: #166534; /* 7.1:1 on the pill */
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .role-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+  .role-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #16a34a;
+    animation: role-pulse 2s ease-out infinite;
+  }
+  @keyframes role-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    100% {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+  .is-closed {
+    background: var(--section);
+    border-color: var(--border-2);
+    color: var(--text-2);
+  }
+  .is-closed .role-dot {
+    background: var(--muted);
+  }
+  .is-closed .role-dot::after {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .role-dot::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+</style>

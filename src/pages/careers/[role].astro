@@ -1,0 +1,465 @@
+---
+/**
+ * One page per role: /careers/jd-1025/ and so on (Hemang, 2026-12-09), so a
+ * role can be shared on its own with its own title and description, and
+ * listed in the sitemap with JobPosting structured data. No reference image:
+ * the layout is derived from the role cards and the Technology Strategy page
+ * (docs/decisions.md, 2026-12-09).
+ *
+ * Content: src/data/careers.ts, copied from the JDs. A role no longer open
+ * keeps its page so shared links still work: it says so, links to the open
+ * roles, is marked noindex, has no JobPosting and is left out of the sitemap
+ * (astro.config.mjs).
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
+import Eyebrow from '../../components/Eyebrow.astro';
+import RoleStatus from '../../components/careers/RoleStatus.astro';
+import RoleShare from '../../components/careers/RoleShare.astro';
+import RoleCard from '../../components/careers/RoleCard.astro';
+import RolesApply from '../../components/careers/RolesApply.astro';
+import type { IconName } from '../../components/iconTypes';
+import { href, site } from '../../data/site';
+import { jobs, activeJobs, jobPath, jobMail, type Job } from '../../data/careers';
+import { jobPostingSchema } from '../../data/schema';
+
+export function getStaticPaths() {
+  return jobs.map((job) => ({ params: { role: job.ref.toLowerCase() }, props: { job } }));
+}
+
+const { job: j } = Astro.props as { job: Job };
+const PATH = jobPath(j);
+const mail = jobMail(site.email, j);
+const fact = (label: string) => j.facts.find((f) => f.label === label)?.value;
+const others = activeJobs.filter((o) => o.ref !== j.ref);
+
+const icons: Record<string, IconName> = {
+  Location: 'compass',
+  Engagement: 'briefcase',
+  Experience: 'clock',
+  'Work Authorization': 'document',
+  Travel: 'arrow',
+  'Working Hours': 'clock',
+};
+
+const title = `${j.title} (${j.ref}) | ${site.name}`;
+const description = j.active
+  ? [`${j.title}: ${fact('Location')}`, fact('Engagement'), fact('Experience')].filter(Boolean).join('. ') + '.'
+  : `${j.title} (${j.ref}) is no longer open. See the roles ${site.name} is hiring for now.`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={PATH}
+  noindex={!j.active}
+  breadcrumbs={[
+    { name: 'Careers', path: '/careers/' },
+    { name: j.title, path: PATH },
+  ]}
+>
+  <Fragment slot="head">
+    {j.active && <script type="application/ld+json" set:html={JSON.stringify(jobPostingSchema(j, PATH))} />}
+  </Fragment>
+
+  <section class="page-hero jp-hero">
+    <div class="wrap" data-reveal="load">
+      <nav class="jp-crumbs" aria-label="Breadcrumb">
+        <a href={href('/careers/')}>Careers</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{j.ref}</span>
+      </nav>
+      <div class="jp-status">
+        <RoleStatus active={j.active} />
+        <span class="jp-ref">{j.ref}</span>
+      </div>
+      <h1>{j.title}</h1>
+      {j.platform && <p class="jp-platform">{j.platform}</p>}
+      <ul class="jp-meta" aria-label="Role details">
+        {
+          j.facts.slice(0, 3).map((fa) => (
+            <li>
+              <Icon name={icons[fa.label] ?? 'check'} size={16} />
+              <span class="visually-hidden">{fa.label}: </span>
+              {fa.value}
+            </li>
+          ))
+        }
+      </ul>
+      {
+        j.active ? (
+          <div class="cta">
+            <Button href={mail} variant="primary" arrow external>
+              Mail Us
+            </Button>
+            <RoleShare job={j} size="lg" />
+          </div>
+        ) : (
+          <p class="jp-closed">
+            This role is no longer open. <a href={href('/careers/')}>See the roles we're hiring for now</a>.
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section jp-body">
+    <div class="wrap jp-layout">
+      <aside class="jp-aside" aria-labelledby="jp-glance">
+        <div class="jp-glance">
+          <h2 id="jp-glance">At a glance</h2>
+          <dl>
+            {
+              j.facts.map((fa, i) => (
+                <div class:list={[i < 3 && 'jp-in-hero']}>
+                  <dt>
+                    <Icon name={icons[fa.label] ?? 'check'} size={15} />
+                    {fa.label}
+                  </dt>
+                  <dd>{fa.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          {
+            j.active && (
+              <div class="jp-glance-cta">
+                <Button href={mail} variant="primary" arrow external>
+                  Mail Us
+                </Button>
+                <p>
+                  Send your resume to <a href={mail}>{site.email}</a> with {j.ref} in the subject line.
+                </p>
+              </div>
+            )
+          }
+        </div>
+      </aside>
+
+      <div class="jp-main">
+        <section class="jp-block" aria-labelledby="jp-about">
+          <h2 id="jp-about">About the role</h2>
+          {j.about.map((p) => <p class="jp-text">{p}</p>)}
+        </section>
+
+        {
+          j.sections.map((sec, i) => (
+            <section class="jp-block" aria-labelledby={`jp-sec-${i}`}>
+              <h2 id={`jp-sec-${i}`}>{sec.heading}</h2>
+              <ul class="jp-checks">
+                {sec.items.map((it) => (
+                  <li>
+                    <Icon name="check" size={17} />
+                    <span>{it}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+
+        {
+          j.skills.length > 0 && (
+            <section class="jp-block" aria-labelledby="jp-skills">
+              <h2 id="jp-skills">Core skills</h2>
+              <ul class="jp-skills">
+                {j.skills.map((sk) => (
+                  <li>{sk}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {j.active && <RolesApply job={j} />}
+      </div>
+    </div>
+  </section>
+
+  {
+    others.length > 0 && (
+      <section class="section section-alt jp-others" aria-labelledby="jp-others-title">
+        <div class="wrap">
+          <Eyebrow label="Careers" />
+          <h2 id="jp-others-title">
+            More open roles<span class="hl">.</span>
+          </h2>
+          <ul class="jp-others-list" data-reveal="stagger">
+            {others.map((o) => (
+              <RoleCard job={o} />
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .jp-hero {
+    background:
+      radial-gradient(45% 70% at 8% 20%, rgba(22, 163, 74, 0.09), transparent 60%),
+      radial-gradient(50% 70% at 92% 10%, var(--blue-tint), transparent 60%);
+  }
+  .jp-hero h1 {
+    max-width: 24ch;
+  }
+  .jp-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+  .jp-crumbs a {
+    color: var(--blue-text);
+    text-decoration: none;
+  }
+  .jp-crumbs a:hover {
+    text-decoration: underline;
+  }
+  .jp-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .jp-ref {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--text-2);
+  }
+  .jp-platform {
+    margin-top: 0.6rem;
+    color: var(--blue-text);
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+  .jp-meta {
+    list-style: none;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .jp-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+    font-size: 0.92rem;
+  }
+  .jp-meta :global(svg) {
+    flex: none;
+    color: var(--blue-text);
+  }
+  .jp-closed {
+    margin-top: var(--gap-actions);
+    padding: 1rem 1.2rem;
+    max-width: 60ch;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+  .jp-closed a {
+    color: var(--blue-text);
+    font-weight: 500;
+  }
+
+  /* Body: the JD in a reading column, the facts in a card that stays in view. */
+  .jp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    grid-template-areas: 'main aside';
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  .jp-main {
+    grid-area: main;
+    max-width: 720px;
+  }
+  .jp-aside {
+    grid-area: aside;
+    position: sticky;
+    top: calc(var(--header-h, 72px) + 24px);
+  }
+  .jp-glance {
+    position: relative;
+    padding: 1.5rem;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #f6fcf8, #fff 45%);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-m);
+  }
+  .jp-glance::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 22px;
+    bottom: 22px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, #16a34a, rgba(22, 163, 74, 0.3));
+  }
+  .jp-glance h2 {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .jp-glance dl {
+    display: grid;
+    gap: 0.95rem;
+    margin: 1rem 0 0;
+  }
+  .jp-glance dl > div + div {
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--border);
+  }
+  .jp-glance dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-2);
+  }
+  .jp-glance dt :global(svg) {
+    color: var(--blue-text);
+  }
+  .jp-glance dd {
+    margin: 0.25rem 0 0;
+    color: var(--ink);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .jp-glance-cta {
+    margin-top: 1.3rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+  }
+  .jp-glance-cta :global(.btn) {
+    width: 100%;
+  }
+  .jp-glance-cta p {
+    margin-top: 0.75rem;
+    color: var(--text-2);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .jp-glance-cta p a {
+    color: var(--blue-text);
+    overflow-wrap: anywhere;
+  }
+
+  .jp-block + .jp-block {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+    padding-top: clamp(2rem, 4vw, 2.75rem);
+    border-top: 1px solid var(--border);
+  }
+  .jp-block h2 {
+    margin-bottom: 1rem;
+    font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.65rem);
+    line-height: 1.25;
+  }
+  .jp-text {
+    color: var(--text-2);
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  .jp-text + .jp-text {
+    margin-top: 1rem;
+  }
+  .jp-checks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+  }
+  .jp-checks li {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 0.75rem;
+    color: var(--text-2);
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+  .jp-checks :global(svg) {
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+    border-radius: 8px;
+    background: #ecf8f0;
+    color: #16a34a;
+  }
+  .jp-skills {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .jp-skills li {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border-2);
+    color: var(--ink);
+    font-size: 0.9rem;
+  }
+  .jp-main :global(.roles-apply) {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .jp-others h2 {
+    margin: 0.6rem 0 1.5rem;
+  }
+  .hl {
+    color: var(--red);
+  }
+  .jp-others-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+    gap: 1.1rem;
+  }
+
+  @media (max-width: 1024px) {
+    .jp-layout {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'aside' 'main';
+    }
+    .jp-aside {
+      position: static;
+    }
+    /* The hero shows the first three facts and the button just above. */
+    .jp-glance-cta,
+    .jp-glance dl > .jp-in-hero {
+      display: none;
+    }
+    .jp-glance dl > .jp-in-hero + div:not(.jp-in-hero) {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+</style>
