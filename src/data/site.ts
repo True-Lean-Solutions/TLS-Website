@@ -45,6 +45,13 @@ export const site = {
    */
   guideEndpoint:
     'https://script.google.com/macros/s/AKfycby4BcqW3EYf159ykBnUnRxAUAnc_jZtsWBzqKai60U5EqdXXQd3UsDJrJ6u65R3wK9W/exec',
+
+  /**
+   * Google Tag Manager container (Hemang, 2026-12-09). Loaded on every page
+   * from BaseLayout; empty disables it. Tags inside the container are managed
+   * in GTM, not in this repo.
+   */
+  gtmId: 'GTM-N75TBC5N',
 } as const;
 
 /** Approved CTAs (v2.3 §09). Never "Get Started" or "Request a Quote". */

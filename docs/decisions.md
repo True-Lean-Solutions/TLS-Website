@@ -1208,7 +1208,7 @@ Tali answers those questions instead. `knowledge.ts` gains an **Executive Adviso
 - **Solution pages:** each has a `SolutionVideo` slot that shows the first live explainer naming that solution. On pages without a "How It Works" section (the brief's suggested spot) the slot sits just before the first content section after the overview. Five of the ten pages have no video in Appendix A, so their slot renders nothing.
 - **Nav accent:** "Videos" uses the blue accent in the Insights menu, after Case Studies.
 - **Link previews (temporary):** the brief asks for a generated 1200×630 image per video when no thumbnail is supplied. That needs a new dependency (satori + resvg), which has not been approved, so a video without `public/og/videos/<slug>.jpg` uses the site's default preview image and the build warns.
-- **No analytics** on plays; the site has no analytics.
+- **No analytics** on plays; the site has no analytics. *(Superseded 2026-12-09: Google Tag Manager loads on every page; see below.)*
 
 ## 2026-12-03: The Video Theater is live
 
@@ -1254,3 +1254,10 @@ Tali answers those questions instead. `knowledge.ts` gains an **Executive Adviso
 ## 2026-12-04: Glass cards on the video pages
 
 - **The cards on the dark video pages are CSS glass** (translucent fill and a lit top edge; `backdrop-filter` blur on the featured and closing cards only, 2026-12-04, after a throttled scroll test), set through the theme's tokens in `VideoShell.astro`. The liquid-glass WebGL engine was not used: it can only refract an image, video or canvas it draws itself, not scrolling page content, it is limited to 16 shapes, and it would add a script to a page that scores 100 on performance. The cards' solid colors (`#15151D`, border `#24242E`) became translucent whites that land on about the same values over the page color.
+
+## 2026-12-09: Google Tag Manager on every page
+
+- **Container `GTM-N75TBC5N` loads on every page** (Hemang). The ID lives once in `site.gtmId`; `BaseLayout.astro` adds the official GTM snippet high in `<head>` and the `<noscript>` iframe first in `<body>`. Every page, including 404 and the video pages, goes through `BaseLayout`, so nothing else needs it. Setting `site.gtmId` to `''` removes both.
+- **The snippet supplied differed from Google's:** it loaded `gtm.js` and called `gtag('js', ...)` without pushing the `gtm.start` / `gtm.js` event, so the container's Page View and All Pages triggers would not fire. The official snippet is used instead.
+- **Open:** the Privacy Policy says only the host logs technical data. Once tags in the container collect analytics or set cookies, that clause needs updating (Himanshu approves legal text). No consent banner exists; GTM Consent Mode is configured inside the container if one is needed.
+- **Page views:** pages are full document loads (cross-document view transitions, no client router), so the standard page-view trigger counts every navigation; no History Change trigger is needed.
