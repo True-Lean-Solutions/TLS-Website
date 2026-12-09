@@ -17,6 +17,7 @@ import Icon from '../../components/Icon.astro';
 import Eyebrow from '../../components/Eyebrow.astro';
 import RoleStatus from '../../components/careers/RoleStatus.astro';
 import RoleShare from '../../components/careers/RoleShare.astro';
+import RoleArt from '../../components/careers/RoleArt.astro';
 import RoleCard from '../../components/careers/RoleCard.astro';
 import RolesApply from '../../components/careers/RolesApply.astro';
 import type { IconName } from '../../components/iconTypes';
@@ -41,6 +42,7 @@ const icons: Record<string, IconName> = {
   'Work Authorization': 'document',
   Travel: 'arrow',
   'Working Hours': 'clock',
+  Language: 'message',
 };
 
 const title = `${j.title} (${j.ref}) | ${site.name}`;
@@ -64,7 +66,10 @@ const description = j.active
   </Fragment>
 
   <section class="page-hero jp-hero">
-    <div class="wrap" data-reveal="load">
+    <div class="wrap jp-hero-grid" data-reveal="load">
+      <div class="jp-hero-art">
+        <RoleArt kind={j.art} uid={`${j.ref.toLowerCase()}-hero`} size="hero" />
+      </div>
       <nav class="jp-crumbs" aria-label="Breadcrumb">
         <a href={href('/careers/')}>Careers</a>
         <span aria-hidden="true">/</span>
@@ -204,6 +209,27 @@ const description = j.active
   }
   .jp-hero h1 {
     max-width: 24ch;
+  }
+  /* The role's illustration: beside the copy on wide screens only. */
+  .jp-hero-art {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .jp-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(340px, 34vw, 440px);
+      column-gap: 3.5rem;
+      align-items: start;
+    }
+    .jp-hero-grid > * {
+      grid-column: 1;
+    }
+    .jp-hero-grid > .jp-hero-art {
+      display: block;
+      grid-column: 2;
+      grid-row: 1 / span 8;
+      align-self: center;
+    }
   }
   .jp-crumbs {
     display: flex;

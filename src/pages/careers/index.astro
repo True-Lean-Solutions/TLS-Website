@@ -1,9 +1,16 @@
 ---
 /**
  * Careers: every open role (Hemang, 2026-12-09), each card linking to the
- * role's own page (/careers/<ref>/). No reference image: the layout is the
- * Technology Strategy page's "Open roles" section on a text-only page hero
- * (docs/decisions.md, 2026-12-09). Content: src/data/careers.ts.
+ * role's own page (/careers/<ref>/). No reference image: derived from the
+ * site's page heroes and the role cards (docs/decisions.md, 2026-12-09).
+ * Content: src/data/careers.ts.
+ *
+ * Makeover (Hemang, 2026-12-10, "premium, something with the background"):
+ * one continuous backdrop runs behind the hero and the role list: slowly
+ * drifting brand-color light, a fine blueprint grid that fades out at its
+ * edges, and a light sweep. All decorative (aria-hidden), drawn in CSS, still
+ * with reduced motion. The hero gains a glass "open now" index that jumps to
+ * each role (the deep-link script in src/scripts/careers.ts handles the jump).
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Eyebrow from '../../components/Eyebrow.astro';
@@ -11,79 +18,402 @@ import Button from '../../components/Button.astro';
 import RoleCard from '../../components/careers/RoleCard.astro';
 import RolesApply from '../../components/careers/RolesApply.astro';
 import { site } from '../../data/site';
-import { activeJobs, jobMail } from '../../data/careers';
+import { activeJobs, jobMail, type RoleArtKind } from '../../data/careers';
 
 const PATH = '/careers/';
 const title = `Careers: Open Roles | ${site.name}`;
 const description = `The roles ${site.name} is hiring for now, each with its full job description. Read the role, then email us your resume.`;
 const n = activeJobs.length;
+/** The index's accent per role, matching the main color of its illustration. */
+const accent: Record<RoleArtKind, string> = {
+  erp: 'var(--red)',
+  architecture: 'var(--plum)',
+  ledger: '#16a34a',
+  dashboard: 'var(--blue)',
+  pipeline: 'var(--blue)',
+};
 ---
 
 <BaseLayout title={title} description={description} path={PATH} breadcrumbs={[{ name: 'Careers', path: PATH }]}>
-  <section class="page-hero cr-hero">
-    <div class="wrap" data-reveal="load">
-      <Eyebrow label="Careers" />
-      {
-        n > 0 ? (
-          <>
-            <h1>
-              Open roles, <span class="hl">hiring now.</span>
-            </h1>
-            <p class="lede">
-              We're hiring for {n === 1 ? 'this client engagement' : 'these client engagements'} now. Read the full role, then send us your
-              resume.
-            </p>
-          </>
-        ) : (
-          <>
-            <h1>Careers</h1>
-            <p class="lede">
-              There are no open roles right now. You can still send your resume to <a href={jobMail(site.email)}>{site.email}</a>.
-            </p>
-            <div class="cta">
-              <Button href={jobMail(site.email)} variant="primary" arrow external>
-                Mail Us
-              </Button>
-            </div>
-          </>
-        )
-      }
+  <div class="cr-stage">
+    <div class="cr-backdrop" aria-hidden="true">
+      <span class="cr-aura cr-aura--a"></span>
+      <span class="cr-aura cr-aura--b"></span>
+      <span class="cr-aura cr-aura--c"></span>
+      <span class="cr-aura cr-aura--d"></span>
+      <span class="cr-grid"></span>
+      <span class="cr-sweep"></span>
     </div>
-  </section>
 
-  {
-    n > 0 && (
-      <section class="section" id="roles" data-roles-anchor aria-label="Open roles">
-        <div class="wrap">
-          <ul class="cr-list" data-reveal="stagger">
-            {activeJobs.map((j) => (
-              <RoleCard job={j} level={2} />
-            ))}
-          </ul>
-          <RolesApply />
+    <section class="page-hero cr-hero">
+      <div class:list={['wrap', n > 0 && 'cr-hero-grid']} data-reveal="load">
+        <div class="cr-hero-copy">
+          <Eyebrow label="Careers" />
+          {
+            n > 0 ? (
+              <>
+                <h1>
+                  Open roles, <span class="hl">hiring now.</span>
+                </h1>
+                <p class="lede">
+                  We're hiring for {n === 1 ? 'this client engagement' : 'these client engagements'} now. Read the full role, then send us
+                  your resume.
+                </p>
+                <div class="cta">
+                  <Button href="#roles" variant="primary" arrow>
+                    See open roles
+                  </Button>
+                  <Button href={jobMail(site.email)} variant="secondary" external>
+                    Mail Us
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h1>Careers</h1>
+                <p class="lede">
+                  There are no open roles right now. You can still send your resume to <a href={jobMail(site.email)}>{site.email}</a>.
+                </p>
+                <div class="cta">
+                  <Button href={jobMail(site.email)} variant="primary" arrow external>
+                    Mail Us
+                  </Button>
+                </div>
+              </>
+            )
+          }
         </div>
-      </section>
-    )
-  }
+        {
+          n > 0 && (
+            <nav class="cr-index glass-panel ix-light" aria-label="Open roles on this page">
+              <p class="cr-index-head">
+                <span class="cr-live" aria-hidden="true" />
+                Open now
+                <span class="cr-count">{n}</span>
+              </p>
+              <ol>
+                {activeJobs.map((j) => (
+                  <li style={`--acc:${accent[j.art]}`}>
+                    <a href={`#${j.ref.toLowerCase()}`}>
+                      <span class="cr-ix-ref">{j.ref}</span>
+                      <span class="cr-ix-title">{j.title}</span>
+                      <span class="cr-ix-where">{j.facts[0]?.value}</span>
+                      <span class="cr-ix-arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+      </div>
+    </section>
+
+    {
+      n > 0 && (
+        <section class="section cr-roles" id="roles" data-roles-anchor aria-label="Open roles">
+          <div class="wrap">
+            <ul class="cr-list" data-reveal="stagger">
+              {activeJobs.map((j) => (
+                <RoleCard job={j} level={2} />
+              ))}
+            </ul>
+            <RolesApply />
+          </div>
+        </section>
+      )
+    }
+  </div>
 </BaseLayout>
 
 <style>
-  .cr-hero {
-    background:
-      radial-gradient(45% 70% at 8% 20%, rgba(22, 163, 74, 0.09), transparent 60%),
-      radial-gradient(50% 70% at 92% 10%, var(--blue-tint), transparent 60%);
+  /* ---- The stage: one backdrop behind the hero and the list ---------------- */
+  .cr-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
   }
+  .cr-stage > .cr-hero,
+  .cr-stage > .cr-roles {
+    position: relative;
+    background: none;
+  }
+  .cr-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, #f3f5fb 0, var(--bg) 900px);
+    /* Fade into the page above the footer. */
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 320px), transparent);
+    mask-image: linear-gradient(180deg, #000 calc(100% - 320px), transparent);
+  }
+  /* Drifting brand light: soft radial pools moved only by transform. */
+  .cr-aura {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+  }
+  .cr-aura--a {
+    width: 760px;
+    height: 760px;
+    left: -220px;
+    top: -260px;
+    background: radial-gradient(closest-side, rgba(18, 136, 207, 0.2), transparent);
+    animation: cr-drift-a 26s ease-in-out infinite alternate;
+  }
+  .cr-aura--b {
+    width: 680px;
+    height: 680px;
+    right: -180px;
+    top: -120px;
+    background: radial-gradient(closest-side, rgba(217, 64, 64, 0.14), transparent);
+    animation: cr-drift-b 30s ease-in-out infinite alternate;
+  }
+  .cr-aura--c {
+    width: 620px;
+    height: 620px;
+    left: 34%;
+    top: 160px;
+    background: radial-gradient(closest-side, rgba(135, 54, 98, 0.1), transparent);
+    animation: cr-drift-c 34s ease-in-out infinite alternate;
+  }
+  .cr-aura--d {
+    width: 900px;
+    height: 900px;
+    left: -260px;
+    top: 1100px;
+    background: radial-gradient(closest-side, rgba(22, 163, 74, 0.08), transparent);
+    animation: cr-drift-b 38s ease-in-out infinite alternate-reverse;
+  }
+  /* A fine blueprint grid, strongest behind the hero, fading at every edge. */
+  .cr-grid {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1100px;
+    background-image:
+      linear-gradient(rgba(18, 136, 207, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(18, 136, 207, 0.09) 1px, transparent 1px),
+      linear-gradient(rgba(18, 136, 207, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(18, 136, 207, 0.05) 1px, transparent 1px);
+    background-size:
+      96px 96px,
+      96px 96px,
+      24px 24px,
+      24px 24px;
+    background-position: center top;
+    -webkit-mask-image: radial-gradient(70% 60% at 62% 28%, #000 10%, transparent 72%);
+    mask-image: radial-gradient(70% 60% at 62% 28%, #000 10%, transparent 72%);
+  }
+  /* A slow diagonal light sweep across the hero. */
+  .cr-sweep {
+    position: absolute;
+    top: -200px;
+    left: -40%;
+    width: 50%;
+    height: 1000px;
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+    transform: rotate(8deg);
+    animation: cr-sweep 14s ease-in-out infinite;
+  }
+  @keyframes cr-drift-a {
+    to {
+      transform: translate(160px, 120px) scale(1.12);
+    }
+  }
+  @keyframes cr-drift-b {
+    to {
+      transform: translate(-140px, 160px) scale(1.08);
+    }
+  }
+  @keyframes cr-drift-c {
+    to {
+      transform: translate(-200px, -60px) scale(1.15);
+    }
+  }
+  @keyframes cr-sweep {
+    0%,
+    15% {
+      transform: translateX(0) rotate(8deg);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    85%,
+    100% {
+      transform: translateX(320%) rotate(8deg);
+      opacity: 0;
+    }
+  }
+
+  /* ---- Hero --------------------------------------------------------------- */
   .hl {
     color: var(--red);
   }
   .cr-hero .lede a {
     color: var(--blue-text);
   }
+  .cr-hero-grid {
+    display: grid;
+    gap: 2.5rem 4rem;
+  }
+  @media (min-width: 1024px) {
+    .cr-hero-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+      align-items: center;
+    }
+  }
+
+  /* The "open now" index: a glass panel over the backdrop. */
+  .cr-index {
+    padding: 1.1rem 1.1rem 0.6rem;
+    border-radius: 22px;
+  }
+  .cr-index-head {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0 0.4rem 0.75rem;
+    border-bottom: 1px solid rgba(13, 13, 13, 0.07);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .cr-live {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+  }
+  .cr-live::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid rgba(22, 163, 74, 0.45);
+    animation: cr-ping 2s ease-out infinite;
+  }
+  @keyframes cr-ping {
+    from {
+      transform: scale(0.6);
+      opacity: 1;
+    }
+    to {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+  .cr-count {
+    margin-left: auto;
+    min-width: 1.9rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    text-align: center;
+    letter-spacing: 0;
+  }
+  .cr-index ol {
+    list-style: none;
+    margin: 0;
+    padding: 0.35rem 0 0;
+  }
+  .cr-index li + li {
+    border-top: 1px solid rgba(13, 13, 13, 0.05);
+  }
+  .cr-index a {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'ref title arrow'
+      'ref where arrow';
+    align-items: center;
+    column-gap: 0.85rem;
+    padding: 0.7rem 0.5rem 0.7rem 0.4rem;
+    border-radius: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color 0.25s ease;
+  }
+  .cr-index a:hover {
+    background: rgba(255, 255, 255, 0.75);
+  }
+  .cr-index a:focus-visible {
+    outline: 3px solid var(--red-text);
+    outline-offset: 1px;
+  }
+  .cr-ix-ref {
+    grid-area: ref;
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    padding: 0.4rem 0;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--acc) 10%, #fff);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 28%, transparent);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .cr-ix-title {
+    grid-area: title;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+  .cr-ix-where {
+    grid-area: where;
+    margin-top: 0.1rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.82rem;
+    color: var(--text-2);
+  }
+  .cr-ix-arrow {
+    grid-area: arrow;
+    color: var(--red-text);
+    font-weight: 700;
+    transition: transform 0.25s ease;
+  }
+  .cr-index a:hover .cr-ix-arrow {
+    transform: translateX(3px);
+  }
+
+  /* ---- Role list ----------------------------------------------------------- */
   .cr-list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1.1rem;
+    gap: 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cr-aura,
+    .cr-live::after {
+      animation: none;
+    }
+    .cr-sweep {
+      display: none;
+    }
+    .cr-ix-arrow,
+    .cr-index a {
+      transition: none;
+    }
   }
 </style>

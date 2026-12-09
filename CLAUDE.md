@@ -119,7 +119,7 @@ Every data file and every Markdown post records where its content came from, as 
 | `/insights/<slug>/` | Post files | **Ask** | Article layout, related posts |
 | `/insights/videos/` | Hemang's media brief (2026-12-03), Appendix A | The brief, §3 | Dark "screening room" theme on these routes only (`.theme-screening` in `VideoShell.astro`, 2026-12-04; no global token changes). The video gallery (design 2A, 2026-12-03; replaced the problem-led Theater): intro, featured film, library with a topic filter (`?topic=`), short takes, closing card. A card opens its video in an overlay. Exists only while at least one video is live. See "Videos" below and `docs/decisions.md` 2026-12-03 |
 | `/insights/videos/<slug>/` | Same | Same | One page per live video (light page, the player panel inline with its poster, plays only on click, transcript, three more videos), with VideoObject JSON-LD |
-| `/careers/` | The JDs in the "Website JD" folder (2026-12-09) | Derive | Every active role, each card linking to its page. Also shown as the "Open roles" section on Technical Talent (moved from Technology Strategy 2026-12-10; old  and  links there redirect). Content: `src/data/careers.ts`; never publish a JD's "ENGAGEMENT TERMS" block. In the footer's Quick Links (before Contact Us) while a role is open, 2026-12-10; not in the header. See `docs/decisions.md` 2026-12-09 |
+| `/careers/` | The JDs in the "Website JD" folder (2026-12-09) | Derive | Every active role, each card linking to its page. Also shown as the "Open roles" section on Technical Talent (moved from Technology Strategy 2026-12-10; old  and  links there redirect). Content: `src/data/careers.ts`; never publish a JD's "ENGAGEMENT TERMS" block. In the header nav and the footer's Quick Links (before Contact Us) while a role is open, 2026-12-10. See `docs/decisions.md` 2026-12-09 |
 | `/careers/<ref>/` | Same | Derive | One page per role (e.g. `/careers/jd-1025/`), "Mail Us" and "Share role", JobPosting JSON-LD. A role no longer open keeps its page as "Position closed", noindex, out of the sitemap |
 | `/contact/` | Manifest meta; the form contract below | **Ask** | Form plus booking link |
 | `/404` | None | **Ask** | Short, links home. UI copy only. |
@@ -154,7 +154,7 @@ Page `<title>` and meta description come from the `TLS: Website Pages (2026-09-2
 - **Header.**
   - Full-width Ink Black bar, sticky.
   - Lockup at left.
-  - Nav: Home, Solutions ▾, Insights ▾, About Us, Contact Us (About Us moved before Contact Us, Hemang 2026-09-30). ("Solutions" replaced "Services" as the label on 2026-09-28; see `docs/decisions.md`.)
+  - Nav: Home, Solutions ▾, Insights ▾, About Us, Careers, Contact Us (About Us moved before Contact Us, Hemang 2026-09-30; Careers added while a role is open, Hemang 2026-12-10). Below 1240px the menu button takes over. ("Solutions" replaced "Services" as the label on 2026-09-28; see `docs/decisions.md`.)
   - Search icon, which opens Insights search.
   - One Action Red button, "Discuss Your Project" → `/contact/`.
   - Nav links are Border Gray. Hover and current page are white with a 2 px Execution Red underline.

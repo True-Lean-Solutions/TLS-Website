@@ -13,6 +13,10 @@
  * their spacing, so it lands short; this re-aims once the page has settled,
  * and again after each layout refresh in the first moments, until the reader
  * scrolls on their own.
+ *
+ * Role illustrations (RoleArt.astro) animate only while on screen: .is-live
+ * runs their CSS animations, and their SMIL motion is paused otherwise. With
+ * reduced motion they stay still.
  */
 import { gsap, ScrollTrigger, scrollToY, headerH } from './scroll/core';
 
@@ -112,5 +116,24 @@ function initDeepLinks() {
   });
 }
 
+function initArt() {
+  const arts = document.querySelectorAll<SVGSVGElement>('[data-role-art]');
+  if (!arts.length) return;
+  arts.forEach((svg) => svg.pauseAnimations?.());
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach(({ target, isIntersecting }) => {
+        const svg = target as SVGSVGElement;
+        svg.classList.toggle('is-live', isIntersecting);
+        if (isIntersecting) svg.unpauseAnimations?.();
+        else svg.pauseAnimations?.();
+      }),
+    { rootMargin: '80px 0px' }
+  );
+  arts.forEach((svg) => io.observe(svg));
+}
+
 initShare();
 initDeepLinks();
+initArt();

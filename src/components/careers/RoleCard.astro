@@ -9,6 +9,7 @@
  * The card's id is the role's reference (#jd-1025), so a link can land on it.
  */
 import Icon from '../Icon.astro';
+import RoleArt from './RoleArt.astro';
 import RoleShare from './RoleShare.astro';
 import RoleStatus from './RoleStatus.astro';
 import type { IconName } from '../iconTypes';
@@ -34,20 +35,27 @@ const page = href(jobPath(j));
     <span class="role-ref">{j.ref}</span>
     <RoleShare job={j} />
   </div>
-  <H class="role-title"><a href={page}>{j.title}</a></H>
-  {j.platform && <p class="role-platform">{j.platform}</p>}
-  <ul class="role-meta" aria-label="Role details">
-    {
-      j.facts.slice(0, 3).map((fa) => (
-        <li>
-          <Icon name={icons[fa.label] ?? 'check'} size={15} />
-          <span class="visually-hidden">{fa.label}: </span>
-          {fa.value}
-        </li>
-      ))
-    }
-  </ul>
-  <p class="role-summary">{j.about[0]}</p>
+  <div class="role-head">
+    <div class="role-copy">
+      <H class="role-title"><a href={page}>{j.title}</a></H>
+      {j.platform && <p class="role-platform">{j.platform}</p>}
+      <ul class="role-meta" aria-label="Role details">
+        {
+          j.facts.slice(0, 3).map((fa) => (
+            <li>
+              <Icon name={icons[fa.label] ?? 'check'} size={15} />
+              <span class="visually-hidden">{fa.label}: </span>
+              {fa.value}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="role-summary">{j.about[0]}</p>
+    </div>
+    <div class="role-art-slot">
+      <RoleArt kind={j.art} uid={`${j.ref.toLowerCase()}-card${expandable ? '-x' : ''}`} />
+    </div>
+  </div>
   {
     expandable ? (
       <details class="role-more">
@@ -113,15 +121,85 @@ const page = href(jobPath(j));
 </li>
 
 <style>
+  /* A lit glass tile: a translucent white body over the section's glow, an
+     inner top highlight, a brand-gradient hairline that warms on hover, and a
+     layered shadow. No backdrop-filter (it costs scrolling on long lists). */
   .role {
     --role-green: #16a34a;
+    --role-lift: 0 12px 32px -10px rgba(13, 13, 13, 0.12);
     position: relative;
+    container-type: inline-size;
     padding: 1.6rem 1.75rem 1.4rem;
-    border-radius: 20px;
-    background: linear-gradient(180deg, #f6fcf8, #fff 40%);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow);
+    border-radius: 22px;
+    border: 1px solid transparent;
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(22, 163, 74, 0.07), transparent 55%) padding-box,
+      linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.84)) padding-box,
+      linear-gradient(135deg, rgba(18, 136, 207, 0.38), #e2e2ee 32%, #e2e2ee 68%, rgba(217, 64, 64, 0.32)) border-box;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 1px 2px rgba(13, 13, 13, 0.04),
+      var(--role-lift);
+    transition: box-shadow 0.35s ease;
     scroll-margin-top: calc(var(--header-h, 72px) + 24px);
+  }
+  /* The hairline brightens on hover: a second, stronger edge fades in. */
+  .role::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, #1288cf, #873662 50%, #d94040);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+  }
+  /* Beats the shared .ix-card hover, whose solid border-color would hide the
+     gradient hairline. */
+  .role.ix-card:hover {
+    --role-lift: 0 22px 48px -14px rgba(13, 13, 13, 0.18);
+    border-color: transparent;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 1px 2px rgba(13, 13, 13, 0.04),
+      var(--role-lift);
+  }
+  .role:hover::after {
+    opacity: 0.55;
+  }
+  .role-head {
+    display: grid;
+    gap: 1.25rem 2rem;
+  }
+  .role-copy {
+    min-width: 0;
+  }
+  .role-art-slot {
+    display: none;
+  }
+  /* Wide cards: the illustration sits beside the copy. */
+  @container (min-width: 760px) {
+    .role-head {
+      grid-template-columns: minmax(0, 1fr) clamp(240px, 30cqi, 320px);
+      align-items: center;
+    }
+    .role-art-slot {
+      display: block;
+      margin-top: 0.6rem;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .role {
+      background:
+        linear-gradient(#fff, #fff) padding-box,
+        linear-gradient(#e2e2ee, #e2e2ee) border-box;
+    }
   }
   /* A thin live edge on the left: this role is open. */
   .role::before {
@@ -199,7 +277,7 @@ const page = href(jobPath(j));
     font-size: 1rem;
     line-height: 1.6;
   }
-  .role > .role-summary {
+  .role-copy > .role-summary {
     margin-top: 0.85rem;
   }
   .role-full > .role-summary {
@@ -360,12 +438,12 @@ const page = href(jobPath(j));
   @keyframes role-linked {
     0% {
       box-shadow:
-        var(--shadow),
+        var(--role-lift),
         0 0 0 0 rgba(22, 163, 74, 0.55);
     }
     100% {
       box-shadow:
-        var(--shadow),
+        var(--role-lift),
         0 0 0 14px transparent;
     }
   }

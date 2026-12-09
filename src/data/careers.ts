@@ -8,7 +8,10 @@
  *   JD-1025 Senior ERP Functional Lead.docx
  *   JD-1026 D365 FO Solution Architect.docx
  *   JD-1027 D365 FO Functional Consultant Finance.docx
- * Copied as written. Each file's "ENGAGEMENT TERMS" block (fees, conversion
+ * and two more sent on 2026-12-10 (in Downloads):
+ *   JD-1028 Power BI Developer D365.docx
+ *   JD-1029 Microsoft Fabric Developer.docx
+ * Copied as written. Each of the first three files' "ENGAGEMENT TERMS" block (fees, conversion
  * and payment terms) is marked "Internal – for partner and client review
  * only. Not for distribution to candidates." and is never published.
  *
@@ -48,7 +51,11 @@ export interface Job {
   place?: { locality: string; region: string; country: string };
   /** A remote role: the country the candidate must be in. */
   remoteCountry?: string;
+  /** The card's animated illustration (src/components/careers/RoleArt.astro). Decorative only. */
+  art: RoleArtKind;
 }
+
+export type RoleArtKind = 'erp' | 'architecture' | 'ledger' | 'dashboard' | 'pipeline';
 
 const D365 = 'Microsoft Dynamics 365 Finance & Operations';
 
@@ -58,6 +65,7 @@ export const jobs: Job[] = [
     title: 'Senior ERP Functional Lead',
     platform: D365,
     active: true,
+    art: 'erp',
     posted: '2026-12-09',
     employmentType: ['CONTRACTOR'],
     place: { locality: 'Addison', region: 'TX', country: 'US' },
@@ -129,6 +137,7 @@ export const jobs: Job[] = [
     title: 'D365 F&O Solution Architect',
     platform: D365,
     active: true,
+    art: 'architecture',
     posted: '2026-12-09',
     employmentType: ['CONTRACTOR'],
     place: { locality: 'Addison', region: 'TX', country: 'US' },
@@ -199,6 +208,7 @@ export const jobs: Job[] = [
     title: 'D365 F&O Functional Consultant – Finance',
     platform: D365,
     active: true,
+    art: 'ledger',
     posted: '2026-12-09',
     employmentType: ['FULL_TIME'],
     remoteCountry: 'MX',
@@ -261,6 +271,150 @@ export const jobs: Job[] = [
       'Functional Design',
       'UAT',
       'SCM Integration',
+    ],
+  },
+  {
+    ref: 'JD-1028',
+    title: 'Power BI Developer',
+    platform: 'Microsoft Fabric | Dynamics 365 Analytics',
+    active: true,
+    art: 'dashboard',
+    posted: '2026-12-10',
+    employmentType: ['FULL_TIME'],
+    remoteCountry: 'MX',
+    facts: [
+      { label: 'Location', value: 'Mexico – Remote (any location)' },
+      { label: 'Engagement', value: 'Full-Time' },
+      { label: 'Experience', value: 'Senior level – independently owns the full BI lifecycle' },
+      { label: 'Work Authorization', value: 'Based in Mexico and authorized to work in Mexico' },
+      { label: 'Language', value: 'Fluent written and spoken English' },
+    ],
+    about: [
+      'Our client is looking for a strong, technically independent Power BI developer, not just a report builder. You will own the complete BI lifecycle, from requirements analysis and solution design through development, deployment, troubleshooting and production support.',
+      'You will work across Power BI and Microsoft Fabric, build optimized semantic models on a sound dimensional design, and partner with business stakeholders to turn their questions into scalable analytical solutions.',
+    ],
+    sections: [
+      {
+        heading: 'Key responsibilities',
+        items: [
+          'Independently design, develop, deploy and support end-to-end Power BI and analytics solutions',
+          'Develop advanced DAX calculations, Power Query transformations and optimized semantic models',
+          'Write SQL queries and perform data analysis and troubleshooting',
+          'Build on Microsoft Fabric, including Lakehouse, Warehouse, OneLake and Direct Lake',
+          'Implement CI/CD practices using Git, Azure DevOps and Power BI deployment pipelines',
+          'Investigate production issues, data discrepancies, refresh failures and performance bottlenecks',
+          'Perform end-to-end data validation, reconciliation and root-cause analysis',
+          'Collaborate with business stakeholders to translate requirements into scalable analytical solutions',
+        ],
+      },
+      {
+        heading: 'Required qualifications',
+        items: [
+          'Power BI: advanced DAX, Power Query, semantic modeling and performance optimization',
+          'SQL: complex queries, CTEs and window functions',
+          'Microsoft Fabric: Lakehouse, Warehouse, Direct Lake and Data Pipelines',
+          'CI/CD: Git, Azure DevOps and deployment pipelines',
+          'Data modeling: star schema, dimensional modeling and data architecture',
+          'Production support: independent troubleshooting, monitoring and incident resolution',
+          'Fluent written and spoken English and confidence working directly with US stakeholders',
+        ],
+      },
+      {
+        heading: 'Preferred qualifications',
+        items: [
+          'Experience with ERP data, ideally Microsoft Dynamics 365',
+          'DAX Studio and Tabular Editor',
+          'Microsoft certification PL-300 or DP-600',
+        ],
+      },
+    ],
+    skills: [
+      'Power BI',
+      'DAX',
+      'Power Query',
+      'Semantic Modeling',
+      'SQL',
+      'Microsoft Fabric',
+      'Direct Lake',
+      'Azure DevOps',
+      'Star Schema',
+      'Production Support',
+    ],
+  },
+  {
+    ref: 'JD-1029',
+    title: 'Microsoft Fabric Developer',
+    platform: 'Data Engineering | Azure | PySpark',
+    active: true,
+    art: 'pipeline',
+    posted: '2026-12-10',
+    employmentType: ['FULL_TIME'],
+    remoteCountry: 'MX',
+    facts: [
+      { label: 'Location', value: 'Mexico – Remote (any location)' },
+      { label: 'Engagement', value: 'Full-Time' },
+      { label: 'Experience', value: '4–8 years in data engineering, with hands-on Microsoft Fabric' },
+      { label: 'Work Authorization', value: 'Based in Mexico and authorized to work in Mexico' },
+      { label: 'Language', value: 'Fluent written and spoken English' },
+    ],
+    about: [
+      'Our client is looking for an experienced Microsoft Fabric developer to design, build and maintain scalable data engineering solutions on the Microsoft data platform.',
+      'You will build modern data pipelines, implement transformation logic, develop Lakehouse and Data Warehouse architectures on OneLake, and enable reliable data integration and analytics in close collaboration with architects, analysts and BI developers.',
+    ],
+    sections: [
+      {
+        heading: 'Key responsibilities',
+        items: [
+          'Design, develop and maintain end-to-end data engineering solutions on Microsoft Fabric',
+          'Build and manage pipelines with Fabric Data Factory and pipeline orchestration',
+          'Develop and optimize Lakehouse and Data Warehouse solutions on OneLake',
+          'Implement data transformation with PySpark, Spark SQL and SQL',
+          'Work across Fabric components including Notebooks, Dataflows Gen2 and Semantic Models',
+          'Integrate data from Azure SQL Database, Azure Data Lake Storage, REST APIs and other enterprise systems',
+          'Develop and optimize ETL/ELT workflows for business intelligence and analytics',
+          'Apply data security, governance, monitoring and performance optimization practices',
+          'Participate in code reviews, technical discussions, troubleshooting and production support',
+        ],
+      },
+      {
+        heading: 'Required qualifications',
+        items: [
+          '4–8 years of experience in data engineering, data development or a related role',
+          'Hands-on experience with Microsoft Fabric and its core components',
+          'Strong SQL, including complex queries, joins, stored procedures and query optimization',
+          'Hands-on experience with PySpark and Spark SQL',
+          'Strong understanding of ETL/ELT concepts and data pipeline development',
+          'Experience with Lakehouse and Data Warehouse architectures',
+          'Good knowledge of Azure cloud data services',
+          'Understanding of dimensional modeling and star and snowflake schemas',
+          'Fluent written and spoken English and experience working in Agile/Scrum teams',
+        ],
+      },
+      {
+        heading: 'Preferred qualifications',
+        items: [
+          'Azure Data Factory, Azure Data Lake Storage and Azure Databricks',
+          'Azure DevOps, Git, CI/CD pipelines and deployment automation',
+          'Power BI, DAX and semantic modeling',
+          'Delta Lake, Parquet and data partitioning strategies',
+          'Data Vault modeling and enterprise data warehouse concepts',
+          'Microsoft Purview, data governance and security',
+          'Python scripting and REST API integrations',
+          'Microsoft certification DP-600 or DP-700',
+        ],
+      },
+    ],
+    skills: [
+      'Microsoft Fabric',
+      'OneLake',
+      'Lakehouse',
+      'Data Factory',
+      'PySpark',
+      'Spark SQL',
+      'SQL',
+      'ETL / ELT',
+      'Azure',
+      'Dimensional Modeling',
     ],
   },
 ];
