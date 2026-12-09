@@ -88,6 +88,9 @@ export const videosMenuItem: MenuItem = {
 };
 export const videosQuickLink: NavLink = { label: 'Videos', href: '/insights/videos/' };
 
+/** Footer Quick Links: Careers, before Contact Us, while a role is open (src/data/careers.ts; Hemang, 2026-12-10). */
+export const careersQuickLink: NavLink = { label: 'Careers', href: '/careers/' };
+
 /** Footer "Quick Links" column. */
 export const quickLinks: NavLink[] = [
   { label: 'Home', href: '/' },

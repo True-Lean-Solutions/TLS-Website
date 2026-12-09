@@ -15,7 +15,8 @@ import FooterLinks from './FooterLinks.astro';
 import FooterInsights, { type FooterPost } from './FooterInsights.astro';
 import FooterSocials from './FooterSocials.astro';
 import { site, cta, href as withBase } from '../data/site';
-import { primaryNav, legalLinks, videosQuickLink } from '../data/nav';
+import { primaryNav, legalLinks, videosQuickLink, careersQuickLink } from '../data/nav';
+import { activeJobs } from '../data/careers';
 import { hasLiveVideos } from '../data/videos';
 import { solutions } from '../data/services';
 import { guide, guideEnabled } from '../data/guide';
@@ -29,6 +30,8 @@ const year = new Date().getFullYear();
 const quick = primaryNav.map(({ label, href }) => ({ label, href }));
 // The Video Theater, after Insights, once a video is live (TLS media brief §3.1).
 if (await hasLiveVideos()) quick.splice(quick.findIndex((l) => l.href === '/insights/') + 1, 0, videosQuickLink);
+// Careers, before Contact Us, while a role is open (2026-12-10).
+if (activeJobs.length > 0) quick.splice(quick.findIndex((l) => l.href === '/contact/'), 0, careersQuickLink);
 // The ten solutions only. The two AI products (Meeting Intelligence, AI
 // Visibility Growth Team) are part of AI & Automation, not solutions of their
 // own, so they are not listed here (Hemang, 2026-11-19).

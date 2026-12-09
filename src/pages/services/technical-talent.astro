@@ -9,7 +9,10 @@ import SolutionHero from '../../components/SolutionHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Button from '../../components/Button.astro';
 import SolutionVideo from '../../components/video/SolutionVideo.astro';
-import { cta } from '../../data/site';
+import RoleCard from '../../components/careers/RoleCard.astro';
+import RolesApply from '../../components/careers/RolesApply.astro';
+import { cta, href } from '../../data/site';
+import { activeJobs } from '../../data/careers';
 
 // Meta — source: TLS: Website Pages (2026-09-27)
 // Title and description: SEO brief T2.3 (2026-11-11), drafted from this page's own copy; pending Hemang's approval.
@@ -99,6 +102,33 @@ const roles = [
     </div>
   </section>
 
+  <!-- Open roles (src/data/careers.ts; hidden with no active role). Moved
+       here from Technology Strategy, 2026-12-10. #roles and each role's id
+       (#jd-1025) are link targets. -->
+  {
+    activeJobs.length > 0 && (
+      <section class="section tt-roles" id="roles" data-roles-anchor>
+        <div class="wrap">
+          <SectionHeading
+            eyebrow="Careers"
+            title="Open roles, "
+            accent="hiring now."
+            lead={`We're hiring for ${activeJobs.length === 1 ? 'this client engagement' : 'these client engagements'} now. Read the full description, then send us your resume.`}
+          />
+          <a class="tt-careers-link" href={href('/careers/')}>
+            See every open role on our Careers page<span class="tt-careers-arrow" aria-hidden="true">→</span>
+          </a>
+          <ul class="tt-role-list" data-reveal="stagger">
+            {activeJobs.map((j) => (
+              <RoleCard job={j} expandable />
+            ))}
+          </ul>
+          <RolesApply level={3} />
+        </div>
+      </section>
+    )
+  }
+
   <section class="section">
     <div class="wrap">
       <CaseStudyBlock
@@ -121,6 +151,51 @@ const roles = [
 </BaseLayout>
 
 <style>
+  .tt-roles {
+    background:
+      /* Glows set in from the edges, so the section has no visible seam. */
+      radial-gradient(45% 30% at 92% 28%, rgba(22, 163, 74, 0.08), transparent 70%),
+      radial-gradient(40% 30% at 6% 72%, var(--blue-tint), transparent 70%);
+  }
+  .tt-careers-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    margin: -0.5rem 0 1.25rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--red-text);
+    text-decoration: none;
+  }
+  .tt-careers-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .tt-careers-link:focus-visible {
+    outline: 3px solid var(--red-text);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .tt-careers-arrow {
+    transition: transform 0.2s ease;
+  }
+  .tt-careers-link:hover .tt-careers-arrow {
+    transform: translateX(3px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tt-careers-arrow {
+      transition: none;
+    }
+  }
+  .tt-role-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.1rem;
+  }
   .roles {
     display: flex;
     flex-wrap: wrap;

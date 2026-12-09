@@ -31,9 +31,6 @@ import { solutions } from '../../data/services';
 import { cardImage, categoryMeta, getPublishedPosts } from '../../data/insights';
 import { advisor, proofTiles, results } from '../../data/advisor';
 import { parseMetric, formatMetric } from '../../scripts/metric';
-import { activeJobs } from '../../data/careers';
-import RoleCard from '../../components/careers/RoleCard.astro';
-import RolesApply from '../../components/careers/RolesApply.astro';
 
 const img = (f: string) => href(`/solutions/technology-strategy/${f}`);
 const booking = { label: 'Book a Free 30-Minute Call', href: site.booking };
@@ -87,7 +84,6 @@ const rail = [
   { id: 'approach', label: 'Our approach' },
   { id: 'industries', label: 'Industries' },
   { id: 'outcomes', label: 'Outcomes' },
-  ...(activeJobs.length > 0 ? [{ id: 'roles', label: 'Open roles' }] : []),
 ];
 
 
@@ -253,6 +249,13 @@ const jsonLd = {
 
 <BaseLayout title={title} description={description} path={PATH_URL}>
   <Fragment slot="head">
+    <!-- The open roles moved to Technical Talent (2026-12-10): a link already
+         shared to #roles or to one role (#jd-1025) follows them there. Inline,
+         so it leaves before this page draws. -->
+    <script is:inline>
+      if (/^#(roles|jd-\d+)$/.test(location.hash))
+        location.replace(location.pathname.replace(/technology-strategy\/?$/, 'technical-talent/') + location.hash);
+    </script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </Fragment>
 
@@ -816,35 +819,6 @@ const jsonLd = {
               ))}
             </ul>
           </figure>
-        </div>
-      </section>
-    )
-  }
-
-  <!-- 11b. Open roles (src/data/careers.ts; hidden with no active role) -->
-  {
-    activeJobs.length > 0 && (
-      <section class="section ts-roles" id="roles" data-roles-anchor aria-labelledby="ts-roles-title">
-        <div class="wrap">
-          <div class="ts-split-head">
-            <div class="ts-roles-head">
-              <Eyebrow label="Careers" />
-              <h2 id="ts-roles-title">
-                Open roles, <span class="accent">hiring now.</span>
-              </h2>
-            </div>
-            <p data-reveal>
-              We're hiring for {activeJobs.length === 1 ? 'this client engagement' : 'these client engagements'} now. Read the full
-              description, then send us your resume.
-            </p>
-          </div>
-
-          <ul class="ts-role-list" data-reveal="stagger">
-            {activeJobs.map((j) => (
-              <RoleCard job={j} expandable />
-            ))}
-          </ul>
-          <RolesApply level={3} />
         </div>
       </section>
     )
@@ -2477,23 +2451,6 @@ const jsonLd = {
   }
 
   /* ---------- 8. Plan your next step ---------- */
-  /* 11b. Open roles */
-  .ts-roles {
-    background:
-      radial-gradient(70% 60% at 100% 0%, color-mix(in srgb, var(--ts-green) 7%, transparent), transparent 70%),
-      var(--section);
-  }
-  .ts-roles-head h2 {
-    margin-top: 0.6rem;
-  }
-  .ts-role-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 1.1rem;
-  }
-
   .ts-plan {
     position: relative;
     isolation: isolate;

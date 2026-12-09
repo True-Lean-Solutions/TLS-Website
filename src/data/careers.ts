@@ -1,5 +1,6 @@
 /**
- * Open roles: the "Open roles" section of the Technology Strategy page,
+ * Open roles: the "Open roles" section of the Technical Talent page (moved
+ * from Technology Strategy 2026-12-10),
  * the /careers/ page, and one page per role at /careers/<ref>/ (for example
  * /careers/jd-1025/), each with JobPosting structured data.
  *
@@ -12,8 +13,7 @@
  * only. Not for distribution to candidates." and is never published.
  *
  * A role shows only while `active` is true. With no active role the
- * Technology Strategy section, and its entry in the page's section rail,
- * disappears, and /careers/ says there are no open roles. An inactive role
+ * Technical Talent section disappears, and /careers/ says there are no open roles. An inactive role
  * keeps its page, so a link already shared still opens: it says the role is
  * no longer open, is marked noindex and is left out of the sitemap.
  */
