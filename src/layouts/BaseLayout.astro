@@ -82,6 +82,22 @@ const latestPosts = (await getCollection('insights', (p) => !p.data.draft))
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Google Tag Manager (site.gtmId; Hemang, 2026-12-09). The official
+         snippet: it pushes gtm.start so the container's page-view triggers fire. -->
+    {
+      site.gtmId && (
+        <script is:inline define:vars={{ gtmId: site.gtmId }}>
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          var f = document.getElementsByTagName('script')[0];
+          var j = document.createElement('script');
+          j.async = true;
+          j.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtmId);
+          f.parentNode.insertBefore(j, f);
+        </script>
+      )
+    }
     <!-- Small icon files (T1.2). The 1024 px tls-mark.png stays in public/ for
          external references but is no longer linked from pages. -->
     <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32.png')} />
@@ -157,6 +173,19 @@ const latestPosts = (await getCollection('insights', (p) => !p.data.draft))
     <slot name="head" />
   </head>
   <body class={bodyClass}>
+    {
+      site.gtmId && (
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(site.gtmId)}`}
+            height="0"
+            width="0"
+            style="display:none;visibility:hidden"
+            title="Google Tag Manager"
+          ></iframe>
+        </noscript>
+      )
+    }
     <a class="skip-link" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
     <Header />
