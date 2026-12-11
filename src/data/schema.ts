@@ -123,7 +123,12 @@ export function jobPostingSchema(j: Job, path: string) {
       ? {
           jobLocation: {
             '@type': 'Place',
-            address: { '@type': 'PostalAddress', addressLocality: j.place.locality, addressRegion: j.place.region, addressCountry: j.place.country },
+            address: {
+              '@type': 'PostalAddress',
+              ...(j.place.locality ? { addressLocality: j.place.locality } : {}),
+              addressRegion: j.place.region,
+              addressCountry: j.place.country,
+            },
           },
         }
       : {}),

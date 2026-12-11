@@ -22,7 +22,7 @@ import RoleCard from '../../components/careers/RoleCard.astro';
 import RolesApply from '../../components/careers/RolesApply.astro';
 import type { IconName } from '../../components/iconTypes';
 import { href, site } from '../../data/site';
-import { jobs, activeJobs, jobPath, jobMail, type Job } from '../../data/careers';
+import { jobs, activeJobs, jobPath, jobMail, jobPoster, type Job } from '../../data/careers';
 import { jobPostingSchema } from '../../data/schema';
 
 export function getStaticPaths() {
@@ -34,6 +34,9 @@ const PATH = jobPath(j);
 const mail = jobMail(site.email, j);
 const fact = (label: string) => j.facts.find((f) => f.label === label)?.value;
 const others = activeJobs.filter((o) => o.ref !== j.ref);
+// The hiring poster shows only while the role is open.
+const poster = j.active ? jobPoster(j) : null;
+const posterName = `${site.shortName}-${j.ref}-${j.title.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
 
 const icons: Record<string, IconName> = {
   Location: 'compass',
@@ -173,6 +176,35 @@ const description = j.active
                   <li>{sk}</li>
                 ))}
               </ul>
+            </section>
+          )
+        }
+
+        {
+          poster && (
+            <section class="jp-poster" aria-labelledby="jp-poster-title">
+              <a class="jp-poster-img" href={href(poster.png)} target="_blank" rel="noopener">
+                <img
+                  src={href(poster.webp)}
+                  width={poster.width}
+                  height={poster.height}
+                  loading="lazy"
+                  decoding="async"
+                  alt={`Hiring poster for ${j.title}. The details are the same as on this page.`}
+                />
+                <span class="visually-hidden"> (opens the full-size poster in a new tab)</span>
+              </a>
+              <div class="jp-poster-copy">
+                <p class="jp-poster-eyebrow">Hiring poster</p>
+                <h2 id="jp-poster-title">Share the poster</h2>
+                <p>Know someone who fits this role? Download the poster to share it, or share the link to this page.</p>
+                <div class="jp-poster-cta">
+                  <Button href={poster.png} variant="primary" download={posterName}>
+                    Download poster
+                  </Button>
+                  <RoleShare job={j} size="lg" />
+                </div>
+              </div>
             </section>
           )
         }
@@ -451,6 +483,86 @@ const description = j.active
     color: var(--ink);
     font-size: 0.9rem;
   }
+  /* Hiring poster: a dark card in the poster's own palette, the poster beside its actions. */
+  .jp-poster {
+    position: relative;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+    align-items: center;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: 24px;
+    overflow: hidden;
+    color: #fff;
+    background:
+      radial-gradient(60% 80% at 0% 0%, rgba(217, 64, 64, 0.28), transparent 60%),
+      radial-gradient(60% 80% at 100% 100%, rgba(18, 136, 207, 0.3), transparent 60%),
+      var(--ink);
+    box-shadow: var(--shadow-m);
+  }
+  .jp-poster-img {
+    display: block;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 18px 40px rgba(0, 0, 0, 0.45);
+    transition: transform 0.3s var(--ix-ease, ease);
+  }
+  .jp-poster-img:hover {
+    transform: translateY(-3px);
+  }
+  .jp-poster-img:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+  .jp-poster-img img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .jp-poster-eyebrow {
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--border);
+  }
+  .jp-poster h2 {
+    margin: 0.5rem 0 0.75rem;
+    color: #fff;
+    font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.65rem);
+  }
+  .jp-poster-copy > p:not(.jp-poster-eyebrow) {
+    color: var(--border);
+    line-height: 1.6;
+  }
+  .jp-poster-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+  }
+  @media (max-width: 640px) {
+    .jp-poster {
+      grid-template-columns: 1fr;
+    }
+    .jp-poster-img {
+      width: min(100%, 300px);
+      margin-inline: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .jp-poster-img {
+      transition: none;
+    }
+    .jp-poster-img:hover {
+      transform: none;
+    }
+  }
+
   .jp-main :global(.roles-apply) {
     margin-top: clamp(2.5rem, 5vw, 3.5rem);
   }

@@ -14,6 +14,8 @@ interface Props {
   /** Show a trailing arrow (mock-up default for primary CTAs). */
   arrow?: boolean;
   class?: string;
+  /** Download the linked file instead of opening it, under this file name. */
+  download?: string;
   /** data-* attributes pass through (e.g. data-video-trigger on a "Watch" CTA). */
   [data: `data-${string}`]: string | undefined;
 }
@@ -23,6 +25,7 @@ const {
   external = false,
   arrow = false,
   class: className,
+  download,
   ...rest
 } = Astro.props;
 const dataAttrs = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith('data-')));
@@ -34,7 +37,7 @@ const extAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' } : {
 const magnetic = variant === 'primary' ? { 'data-magnetic': '' } : {};
 ---
 
-<a class:list={['btn', variant, className]} href={resolved} {...extAttrs} {...magnetic} {...dataAttrs}>
+<a class:list={['btn', variant, className]} href={resolved} download={download} {...extAttrs} {...magnetic} {...dataAttrs}>
   <span><slot /></span>
   {arrow && <Icon name="arrow" size={18} class="btn-arrow" />}
 </a>

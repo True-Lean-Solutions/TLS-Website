@@ -11,6 +11,8 @@
  *   ledger        Finance consultant: journal lines post, the ledger balances.
  *   dashboard     Power BI developer: bars rise, a trend line draws.
  *   pipeline      Fabric developer: three sources stream into a lake, out to a report.
+ *   hub           Director, Enterprise Applications: an ERP core holding the app
+ *                 portfolio, linked to commerce, SaaS, vendor contracts and a roadmap.
  *
  * Motion: CSS keyframes, plus SMIL <animateMotion> for the dots that travel
  * along paths (supported everywhere SVG is). src/scripts/careers.ts runs the
@@ -290,6 +292,86 @@ const G = '#16a34a';
       </g>
     )
   }
+
+  {
+    kind === 'hub' && (
+      <g>
+        <path id={id('h0')} d="M92 42 C 124 42, 124 95, 150 95" fill="none" stroke="#CBD5E1" stroke-width="1.5" />
+        <path id={id('h1')} d="M208 42 C 176 42, 176 95, 150 95" fill="none" stroke="#CBD5E1" stroke-width="1.5" />
+        <path id={id('h2')} d="M92 148 C 124 148, 124 95, 150 95" fill="none" stroke="#CBD5E1" stroke-width="1.5" />
+        <path id={id('h3')} d="M208 148 C 176 148, 176 95, 150 95" fill="none" stroke="#CBD5E1" stroke-width="1.5" />
+        {[
+          [22, 26, 0],
+          [208, 26, 0.4],
+          [22, 132, 0.8],
+          [208, 132, 1.2],
+        ].map(([x, y, d]) => (
+          <g class="ra-float" style={`animation-delay:${d}s`}>
+            <rect x={x} y={y} width="70" height="32" rx="10" fill="#fff" stroke="#E2E2EE" />
+            <rect x={Number(x) + 30} y={Number(y) + 10} width="30" height="4" rx="2" fill="#CBD5E1" />
+            <rect x={Number(x) + 30} y={Number(y) + 18} width="20" height="4" rx="2" fill="#E2E2EE" />
+          </g>
+        ))}
+        {/* Commerce: a shopping bag. */}
+        <g class="ra-float">
+          <path d="M31 39 h12 l-1.2 10 h-9.6 z" fill={R} />
+          <path d="M34 39 v-2 a3 3 0 0 1 6 0 v2" fill="none" stroke={R} stroke-width="1.6" />
+        </g>
+        {/* SaaS: a cloud. */}
+        <g class="ra-float" style="animation-delay:0.4s" fill={B}>
+          <circle cx="219" cy="44" r="3.5" />
+          <circle cx="224.5" cy="40" r="4.5" />
+          <circle cx="230" cy="44" r="3.5" />
+          <rect x="215.5" y="44" width="18" height="3.5" rx="1.75" />
+        </g>
+        {/* Vendors: a contract. */}
+        <g class="ra-float" style="animation-delay:0.8s">
+          <rect x="31" y="140" width="12" height="16" rx="2" fill="#fff" stroke={P} stroke-width="1.4" />
+          {[145, 149, 153].map((y, i) => (
+            <line x1="34" y1={y} x2={i === 2 ? 38 : 40} y2={y} stroke={P} stroke-width="1.2" stroke-linecap="round" />
+          ))}
+        </g>
+        {/* Roadmap: three steps filling in. */}
+        <g class="ra-float" style="animation-delay:1.2s">
+          {[6, 10, 14].map((w, i) => (
+            <rect class="ra-fill" style={`animation-delay:${i * 0.35}s`} x="217" y={141 + i * 5} width={w} height="3" rx="1.5" fill={G} />
+          ))}
+        </g>
+        {/* The ERP core: the applications portfolio, ringed by its standards. */}
+        <circle class="ra-spin" cx="150" cy="95" r="38" fill="none" stroke={B} stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 6" />
+        <circle class="ra-pulse" cx="150" cy="95" r="28" fill="none" stroke={P} stroke-width="2" />
+        <circle cx="150" cy="95" r="28" fill={url('hub')} />
+        {[
+          [139.5, 84.5, 1],
+          [151.5, 84.5, 0.85],
+          [139.5, 96.5, 0.7],
+        ].map(([x, y, o]) => (
+          <rect x={x} y={y} width="9" height="9" rx="2.5" fill="#fff" opacity={o} />
+        ))}
+        <rect class="ra-blink" x="151.5" y="96.5" width="9" height="9" rx="2.5" fill="#fff" />
+        <g class="ra-dots">
+          {[
+            ['h0', R, '0s', false],
+            ['h1', B, '0.6s', true],
+            ['h2', P, '1.2s', false],
+            ['h3', G, '1.8s', true],
+          ].map(([p, c, b, out]) => (
+            <circle r="3.5" fill={String(c)} opacity="0">
+              <animateMotion
+                dur="2.4s"
+                begin={String(b)}
+                repeatCount="indefinite"
+                {...(out ? { keyPoints: '1;0', keyTimes: '0;1', calcMode: 'linear' } : {})}
+              >
+                <mpath href={`#${id(String(p))}`} />
+              </animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.85;1" dur="2.4s" begin={String(b)} repeatCount="indefinite" />
+            </circle>
+          ))}
+        </g>
+      </g>
+    )
+  }
 </svg>
 
 <script>
@@ -353,6 +435,10 @@ const G = '#16a34a';
   }
   .ra-wave--slow {
     animation-duration: 4.5s;
+  }
+  .ra-spin {
+    transform-origin: center;
+    animation: ra-spin 18s linear infinite;
   }
 
   .role-art:not(:global(.is-live)) :global(*) {
@@ -440,6 +526,11 @@ const G = '#16a34a';
   @keyframes ra-wave {
     to {
       transform: translateX(-40px);
+    }
+  }
+  @keyframes ra-spin {
+    to {
+      transform: rotate(360deg);
     }
   }
 

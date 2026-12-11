@@ -11,6 +11,8 @@
  * and two more sent on 2026-12-10 (in Downloads):
  *   JD-1028 Power BI Developer D365.docx
  *   JD-1029 Microsoft Fabric Developer.docx
+ * and one sent on 2026-12-11 (in Downloads):
+ *   JD-1030 Director Enterprise Applications.docx
  * Copied as written. Each of the first three files' "ENGAGEMENT TERMS" block (fees, conversion
  * and payment terms) is marked "Internal – for partner and client review
  * only. Not for distribution to candidates." and is never published.
@@ -48,20 +50,26 @@ export interface Job {
   /** JobPosting structured data only; the page shows the JD's own wording. */
   employmentType: ('FULL_TIME' | 'CONTRACTOR')[];
   /** Where the role is based (on-site or hybrid). */
-  place?: { locality: string; region: string; country: string };
+  place?: { locality?: string; region: string; country: string };
   /** A remote role: the country the candidate must be in. */
   remoteCountry?: string;
   /** The card's animated illustration (src/components/careers/RoleArt.astro). Decorative only. */
   art: RoleArtKind;
+  /**
+   * The role has a hiring poster (Hemang, 2026-12-11) in public/careers/posters/:
+   * <ref>.png as supplied (the download) and <ref>.webp, 720px wide, for the page.
+   */
+  poster?: boolean;
 }
 
-export type RoleArtKind = 'erp' | 'architecture' | 'ledger' | 'dashboard' | 'pipeline';
+export type RoleArtKind = 'erp' | 'architecture' | 'ledger' | 'dashboard' | 'pipeline' | 'hub';
 
 const D365 = 'Microsoft Dynamics 365 Finance & Operations';
 
 export const jobs: Job[] = [
   {
     ref: 'JD-1025',
+    poster: true,
     title: 'Senior ERP Functional Lead',
     platform: D365,
     active: true,
@@ -134,6 +142,7 @@ export const jobs: Job[] = [
   },
   {
     ref: 'JD-1026',
+    poster: true,
     title: 'D365 F&O Solution Architect',
     platform: D365,
     active: true,
@@ -205,6 +214,7 @@ export const jobs: Job[] = [
   },
   {
     ref: 'JD-1027',
+    poster: true,
     title: 'D365 F&O Functional Consultant – Finance',
     platform: D365,
     active: true,
@@ -417,12 +427,72 @@ export const jobs: Job[] = [
       'Dimensional Modeling',
     ],
   },
+  {
+    ref: 'JD-1030',
+    poster: true,
+    title: 'Director, Enterprise Applications',
+    platform: 'ERP | Integrations | Vendor Management',
+    active: true,
+    art: 'hub',
+    posted: '2026-12-11',
+    employmentType: ['FULL_TIME'],
+    // The JD names the state only: the exact location is shared after screening.
+    place: { region: 'NC', country: 'US' },
+    facts: [
+      { label: 'Location', value: 'North Carolina – On-site' },
+      { label: 'Engagement', value: 'Full-Time (direct hire with the client)' },
+      { label: 'Experience', value: 'Senior applications leadership with direct ERP ownership' },
+      { label: 'Work Authorization', value: 'Authorized to work in the United States' },
+    ],
+    about: [
+      'Our client, an established US company, needs a senior leader for its ERP-centered applications portfolio. The role owns strategy, integration standards and vendor decisions.',
+      'Client name, exact location and full job description are shared after a screening call.',
+    ],
+    sections: [
+      {
+        heading: 'Key responsibilities',
+        items: [
+          'Own the enterprise applications strategy, roadmap and budget',
+          'Lead the ERP platform through upgrades, enhancements and daily operation',
+          'Set integration and API standards across ERP, commerce and SaaS systems',
+          'Select and manage vendors, and run delivery through one disciplined SDLC',
+          'Find and deliver automation and AI opportunities with business leaders',
+        ],
+      },
+      {
+        heading: 'Required qualifications',
+        items: [
+          'Proven leadership of enterprise application teams or portfolios',
+          'Direct ownership of a tier-one ERP such as SAP, Oracle or Microsoft Dynamics 365',
+          'Working knowledge of core ERP processes across finance, supply chain and operations',
+          'Hands-on experience with APIs and system integration',
+          'Experience with vendor selection, contracts and cost management',
+          'Clear communication with executive audiences',
+        ],
+      },
+      {
+        heading: 'Preferred qualifications',
+        items: [
+          'Experience connecting ERP with commerce and trading-partner systems',
+          'Background in a product-based business such as manufacturing or distribution',
+        ],
+      },
+    ],
+    skills: ['Applications Strategy', 'ERP Leadership', 'Integration & APIs', 'Vendor Management'],
+  },
 ];
 
 export const activeJobs = jobs.filter((j) => j.active);
 
 /** A role's own page, e.g. /careers/jd-1025/ (pass through href() for links). */
 export const jobPath = (j: Pick<Job, 'ref'>) => `/careers/${j.ref.toLowerCase()}/`;
+
+/** A role's hiring poster files (pass through href()), or null if it has none. */
+export const jobPoster = (j: Pick<Job, 'ref' | 'poster'>) => {
+  if (!j.poster) return null;
+  const base = `/careers/posters/${j.ref.toLowerCase()}`;
+  return { png: `${base}.png`, webp: `${base}.webp`, width: 720, height: 900 };
+};
 
 /** The pages of roles no longer open: kept for shared links, out of the sitemap. */
 export const closedJobPaths = jobs.filter((j) => !j.active).map(jobPath);
