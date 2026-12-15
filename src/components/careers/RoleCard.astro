@@ -25,13 +25,13 @@ interface Props {
 const { job: j, expandable = false, level = 3 } = Astro.props;
 const H = level === 2 ? 'h2' : 'h3';
 const H4 = level === 2 ? 'h3' : 'h4';
-const icons: Record<string, IconName> = { Location: 'compass', Engagement: 'briefcase', Experience: 'clock' };
+const icons: Record<string, IconName> = { Location: 'compass', Engagement: 'briefcase', Experience: 'clock', Duration: 'clock' };
 const page = href(jobPath(j));
 ---
 
 <li class="role ix-card ix-card--quiet" id={j.ref.toLowerCase()}>
   <div class="role-top">
-    <RoleStatus active={j.active} />
+    <RoleStatus active={j.active} priority={j.priority} />
     <span class="role-ref">{j.ref}</span>
     <RoleShare job={j} />
   </div>

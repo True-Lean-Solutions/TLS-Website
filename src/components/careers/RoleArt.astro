@@ -13,6 +13,8 @@
  *   pipeline      Fabric developer: three sources stream into a lake, out to a report.
  *   hub           Director, Enterprise Applications: an ERP core holding the app
  *                 portfolio, linked to commerce, SaaS, vendor contracts and a roadmap.
+ *   virtualization  Proxmox engineer: a physical server with a hypervisor layer,
+ *                 two test VMs passing their checks, a local disk pool, a restart loop.
  *
  * Motion: CSS keyframes, plus SMIL <animateMotion> for the dots that travel
  * along paths (supported everywhere SVG is). src/scripts/careers.ts runs the
@@ -372,6 +374,85 @@ const G = '#16a34a';
       </g>
     )
   }
+
+  {
+    kind === 'virtualization' && (
+      <g>
+        {/* Links: VMs to the hypervisor, the disk pool and the restart loop to the server. */}
+        <path id={id('v0')} d="M110 104 L 110 82" fill="none" stroke="#CBD5E1" stroke-width="1.5" />
+        <path id={id('v1')} d="M190 104 L 190 82" fill="none" stroke="#CBD5E1" stroke-width="1.5" />
+        <line class="ra-flow" x1="230" y1="140" x2="246" y2="140" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="3 3" />
+        <line class="ra-flow" x1="54" y1="138" x2="70" y2="138" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="3 3" />
+        {/* Two test VMs, each with a passing check. */}
+        {[
+          [76, R, 0],
+          [156, B, 0.5],
+        ].map(([x, c, d], i) => (
+          <g class="ra-float" style={`animation-delay:${d}s`}>
+            <rect x={x} y="24" width="68" height="58" rx="10" fill="#fff" stroke="#E2E2EE" />
+            <circle cx={Number(x) + 10} cy="34" r="2.5" fill={String(c)} />
+            <circle cx={Number(x) + 18} cy="34" r="2.5" fill="#E2E2EE" />
+            <circle cx={Number(x) + 26} cy="34" r="2.5" fill="#E2E2EE" />
+            <line x1={x} y1="42" x2={Number(x) + 68} y2="42" stroke="#E2E2EE" />
+            <rect x={Number(x) + 9} y="50" width="30" height="4" rx="2" fill="#CBD5E1" />
+            <rect x={Number(x) + 9} y="58" width="20" height="4" rx="2" fill="#E2E2EE" />
+            <rect x={Number(x) + 9} y="66" width="25" height="4" rx="2" fill="#E2E2EE" />
+            <circle cx={Number(x) + 52} cy="64" r="9" fill="#ecf8f0" />
+            <path
+              class="ra-draw"
+              style={`animation-delay:${i * 0.6}s`}
+              pathLength="1"
+              d={`M${Number(x) + 47.5} 64.5 l3.2 3.2 l5.6 -6.4`}
+              fill="none"
+              stroke={G}
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </g>
+        ))}
+        {/* The hypervisor layer on the physical server. */}
+        <rect x="70" y="104" width="160" height="8" rx="4" fill={url('hub')} />
+        {[118, 150].map((y, u) => (
+          <g>
+            <rect x="70" y={y} width="160" height="26" rx="7" fill="#fff" stroke="#E2E2EE" />
+            {[0, 1, 2, 3].map((i) => (
+              <rect x={80 + i * 18} y={y + 7} width="14" height="12" rx="2" fill="#f1f4fa" stroke="#E2E2EE" />
+            ))}
+            <rect x="158" y={y + 11} width="32" height="4" rx="2" fill="#E2E2EE" />
+            <circle class="ra-blink" style={`animation-delay:${u * 0.5}s`} cx="206" cy={y + 13} r="3" fill={G} />
+            <circle class="ra-blink" style={`animation-delay:${u * 0.5 + 0.9}s`} cx="216" cy={y + 13} r="3" fill={B} />
+          </g>
+        ))}
+        {/* Local storage: a disk pool. */}
+        <g class="ra-float" style="animation-delay:0.3s">
+          <path d="M246 122 v34 a16 5 0 0 0 32 0 v-34" fill="#e0eff9" stroke={B} stroke-opacity="0.45" />
+          <ellipse cx="262" cy="122" rx="16" ry="5" fill="#fff" stroke={B} stroke-opacity="0.6" />
+          <path d="M246 134 a16 5 0 0 0 32 0" fill="none" stroke={B} stroke-opacity="0.3" />
+          <path d="M246 146 a16 5 0 0 0 32 0" fill="none" stroke={B} stroke-opacity="0.3" />
+        </g>
+        {/* Restart and recovery testing: a turning loop. */}
+        <circle cx="38" cy="138" r="16" fill="#fff" stroke="#E2E2EE" />
+        <g class="ra-spin ra-spin--fast">
+          <path d="M38 129 a9 9 0 1 1 -8.6 6.3" fill="none" stroke={P} stroke-width="2.2" stroke-linecap="round" />
+          <path d="M26.6 131.5 l2.8 3.8 l3.9 -2.6" fill="none" stroke={P} stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        <g class="ra-dots">
+          {[
+            ['v0', R, '0s'],
+            ['v1', B, '0.7s'],
+          ].map(([p, c, b]) => (
+            <circle r="3.2" fill={c} opacity="0">
+              <animateMotion dur="1.4s" begin={b} repeatCount="indefinite">
+                <mpath href={`#${id(p)}`} />
+              </animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.2;0.8;1" dur="1.4s" begin={b} repeatCount="indefinite" />
+            </circle>
+          ))}
+        </g>
+      </g>
+    )
+  }
 </svg>
 
 <script>
@@ -439,6 +520,9 @@ const G = '#16a34a';
   .ra-spin {
     transform-origin: center;
     animation: ra-spin 18s linear infinite;
+  }
+  .ra-spin--fast {
+    animation-duration: 4s;
   }
 
   .role-art:not(:global(.is-live)) :global(*) {

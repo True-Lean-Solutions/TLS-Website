@@ -46,6 +46,8 @@ const icons: Record<string, IconName> = {
   Travel: 'arrow',
   'Working Hours': 'clock',
   Language: 'message',
+  Duration: 'clock',
+  Project: 'server',
 };
 
 const title = `${j.title} (${j.ref}) | ${site.name}`;
@@ -79,7 +81,7 @@ const description = j.active
         <span aria-current="page">{j.ref}</span>
       </nav>
       <div class="jp-status">
-        <RoleStatus active={j.active} />
+        <RoleStatus active={j.active} priority={j.priority} />
         <span class="jp-ref">{j.ref}</span>
       </div>
       <h1>{j.title}</h1>

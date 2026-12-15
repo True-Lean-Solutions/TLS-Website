@@ -13,7 +13,11 @@
  *   JD-1029 Microsoft Fabric Developer.docx
  * and one sent on 2026-12-11 (in Downloads):
  *   JD-1030 Director Enterprise Applications.docx
- * Copied as written. Each of the first three files' "ENGAGEMENT TERMS" block (fees, conversion
+ * and one sent on 2026-12-15 (in Downloads), numbered JD-1031 here:
+ *   JD Bio Memory.docx (Senior Proxmox Virtualization Engineer)
+ * Copied as written. JD-1031's long JD is tightened: its six responsibility
+ * areas are one list, and its "Success Criteria", which repeat the
+ * deliverables, are left out. Each of the first three files' "ENGAGEMENT TERMS" block (fees, conversion
  * and payment terms) is marked "Internal – for partner and client review
  * only. Not for distribution to candidates." and is never published.
  *
@@ -60,9 +64,11 @@ export interface Job {
    * <ref>.png as supplied (the download) and <ref>.webp, 720px wide, for the page.
    */
   poster?: boolean;
+  /** A high-priority hire (Hemang): listed first everywhere and badged "High priority". */
+  priority?: boolean;
 }
 
-export type RoleArtKind = 'erp' | 'architecture' | 'ledger' | 'dashboard' | 'pipeline' | 'hub';
+export type RoleArtKind = 'erp' | 'architecture' | 'ledger' | 'dashboard' | 'pipeline' | 'hub' | 'virtualization';
 
 const D365 = 'Microsoft Dynamics 365 Finance & Operations';
 
@@ -480,9 +486,113 @@ export const jobs: Job[] = [
     ],
     skills: ['Applications Strategy', 'ERP Leadership', 'Integration & APIs', 'Vendor Management'],
   },
+  {
+    // Source file "JD Bio Memory.docx" has no reference number: JD-1031 is the next in sequence.
+    // The file names Tech Transpire as the company; the site never does (CLAUDE.md), so no company is named.
+    ref: 'JD-1031',
+    title: 'Senior Proxmox Virtualization Engineer',
+    priority: true, // Hemang, 2026-12-15: "keep this job as a high priority"
+    platform: 'Proxmox VE | KVM/QEMU | Linux | ZFS',
+    active: true,
+    art: 'virtualization',
+    posted: '2026-12-15',
+    employmentType: ['CONTRACTOR'],
+    place: { locality: 'Boston', region: 'MA', country: 'US' },
+    facts: [
+      { label: 'Location', value: 'Boston, MA – Onsite' },
+      { label: 'Engagement', value: 'Independent Contractor, project-based (short-term)' },
+      { label: 'Duration', value: 'Estimated 24–36 hours over about 3–5 business days' },
+      { label: 'Experience', value: '5+ years in systems engineering, infrastructure administration or virtualization' },
+      { label: 'Project', value: 'Proxmox VE installation, configuration and validation' },
+    ],
+    about: [
+      'This short-term engagement needs an experienced Proxmox engineer to install, configure and validate a Proxmox Virtual Environment (VE) on existing physical server hardware: a standalone server, local storage on disks inside the same system, test virtual machines, and validation that the environment works and is stable.',
+      'The ideal candidate is a hands-on infrastructure engineer who can independently assess the existing infrastructure, perform the installation, resolve technical issues and document successful operation. Experience configuring standalone Proxmox environments without external SAN, NAS or distributed storage is essential.',
+      'Preference will be given to engineers who have independently completed Proxmox installations on existing physical server hardware and can demonstrate practical troubleshooting experience.',
+    ],
+    sections: [
+      {
+        heading: 'Key responsibilities',
+        items: [
+          'Assess the existing server hardware for Proxmox compatibility: processor virtualization support, memory, storage controllers, network interfaces, disks, firmware and drivers',
+          'Install a supported version of Proxmox VE and configure host networking, management interfaces, DNS, administrative access, baseline security, repositories and updates',
+          'Configure local storage on the server’s internal disks with ZFS, LVM or LVM-thin, and validate capacity, read/write and persistence after a restart',
+          'Provision and configure up to two Linux and/or Windows test virtual machines: virtual CPUs, memory, disks, network interfaces and guest operating systems',
+          'Test VM startup, shutdown, restart, console access, virtual networking, disk operations and snapshots where supported',
+          'Run an end-to-end functional validation of the environment, including controlled restart and recovery testing',
+          'Identify, troubleshoot and resolve hardware, storage, virtualization and guest operating system issues',
+          'Document the Proxmox version, hardware, networking, storage and test VM configurations, with a pass/fail validation checklist and recommended remediation',
+          'Give the client’s designated administrator a brief technical walkthrough',
+        ],
+      },
+      {
+        heading: 'Required qualifications',
+        items: [
+          '5+ years of professional experience in systems engineering, infrastructure administration or virtualization',
+          'Demonstrated hands-on experience installing and configuring Proxmox VE',
+          'Strong Linux administration skills, particularly in Debian-based environments',
+          'Experience with KVM/QEMU virtualization',
+          'Experience configuring ZFS, LVM and LVM-thin storage',
+          'Understanding of physical server hardware, RAID controllers, disks and storage interfaces',
+          'Experience configuring Linux networking, bridges, VLANs and virtual network interfaces',
+          'Experience deploying and troubleshooting Linux and Windows virtual machines',
+          'Experience performing infrastructure validation and documenting test results',
+          'Ability to work independently with minimal supervision',
+        ],
+      },
+      {
+        heading: 'Preferred qualifications',
+        items: [
+          'Proxmox VE deployments in production environments',
+          'Dell PowerEdge, HPE ProLiant or Lenovo ThinkSystem servers',
+          'Hardware and software RAID configurations',
+          'Enterprise SSD and NVMe storage',
+          'Proxmox backup and snapshot functionality',
+          'Linux command-line administration and shell scripting',
+          'VMware ESXi, Hyper-V or other virtualization platforms',
+          'Prior consulting experience delivering short-duration infrastructure implementations',
+        ],
+      },
+      {
+        heading: 'Expected deliverables',
+        items: [
+          'An installed and operational Proxmox VE host',
+          'Configured and validated local storage',
+          'Up to two operational test virtual machines',
+          'Completed functional validation results',
+          'Documented configuration and identified issues',
+          'A brief administrator knowledge-transfer session',
+        ],
+      },
+      {
+        heading: 'What to include when you apply',
+        items: [
+          'Your resume or professional background',
+          'A summary of your previous Proxmox VE deployment experience',
+          'Your experience configuring ZFS or LVM-based local storage',
+          'Your availability for a short-term engagement',
+          'Your hourly consulting rate',
+          'Your ability and willingness to work onsite',
+        ],
+      },
+    ],
+    skills: [
+      'Proxmox VE',
+      'KVM/QEMU',
+      'Debian Linux',
+      'ZFS',
+      'LVM / LVM-thin',
+      'RAID',
+      'Linux Bridges & VLANs',
+      'Windows Server',
+      'BIOS/UEFI',
+      'Hardware Diagnostics',
+    ],
+  },
 ];
 
-export const activeJobs = jobs.filter((j) => j.active);
+/** Open roles, high-priority ones first, otherwise in the order above. */
+export const activeJobs = jobs.filter((j) => j.active).sort((a, b) => Number(!!b.priority) - Number(!!a.priority));
 
 /** A role's own page, e.g. /careers/jd-1025/ (pass through href() for links). */
 export const jobPath = (j: Pick<Job, 'ref'>) => `/careers/${j.ref.toLowerCase()}/`;

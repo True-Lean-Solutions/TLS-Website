@@ -32,6 +32,7 @@ const accent: Record<RoleArtKind, string> = {
   dashboard: 'var(--blue)',
   pipeline: 'var(--blue)',
   hub: 'var(--plum)',
+  virtualization: 'var(--red)',
 };
 ---
 
@@ -97,7 +98,10 @@ const accent: Record<RoleArtKind, string> = {
                   <li style={`--acc:${accent[j.art]}`}>
                     <a href={`#${j.ref.toLowerCase()}`}>
                       <span class="cr-ix-ref">{j.ref}</span>
-                      <span class="cr-ix-title">{j.title}</span>
+                      <span class="cr-ix-title">
+                        {j.title}
+                        {j.priority && <span class="cr-ix-hot">High priority</span>}
+                      </span>
                       <span class="cr-ix-where">{j.facts[0]?.value}</span>
                       <span class="cr-ix-arrow" aria-hidden="true">
                         →
@@ -375,6 +379,20 @@ const accent: Record<RoleArtKind, string> = {
     font-weight: 700;
     font-size: 0.95rem;
     line-height: 1.3;
+  }
+  .cr-ix-hot {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: #fdf0f0;
+    box-shadow: inset 0 0 0 1px var(--red-edge);
+    color: var(--red-text);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    vertical-align: 0.12em;
+    white-space: nowrap;
   }
   .cr-ix-where {
     grid-area: where;

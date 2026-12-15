@@ -1,18 +1,33 @@
 ---
-/** "Actively hiring" (a pulsing green dot) or, for a role no longer open, "Position closed". */
+/**
+ * "Actively hiring" (a pulsing green dot) or, for a role no longer open, "Position closed".
+ * A high-priority open role adds a red "High priority" pill (careers.ts `priority`).
+ */
 interface Props {
   active: boolean;
+  priority?: boolean;
 }
-const { active } = Astro.props;
+const { active, priority = false } = Astro.props;
 ---
 
 <span class:list={['role-status', !active && 'is-closed']}>
   <span class="role-dot" aria-hidden="true"></span>
   {active ? 'Actively hiring' : 'Position closed'}
 </span>
+{
+  active && priority && (
+    <span class="role-priority">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
+      </svg>
+      High priority
+    </span>
+  )
+}
 
 <style>
-  .role-status {
+  .role-status,
+  .role-priority {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -27,6 +42,12 @@ const { active } = Astro.props;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
+  }
+  .role-priority {
+    gap: 0.35rem;
+    background: #fdf0f0;
+    border-color: var(--red-edge);
+    color: var(--red-text); /* Action Red: 5.0:1 on the pill */
   }
   .role-dot {
     position: relative;
