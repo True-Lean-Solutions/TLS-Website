@@ -1,0 +1,83 @@
+title: 16 Systems, 110 Clinics, One Version of the Truth
+date: 2026-12-21
+category: case-studies
+excerpt: A multi-site eye-care group ran 110 clinics on 16 practice-management systems. Here's how they were brought into one warehouse, one at a time, and turned into data a bank could use.
+author: Ketul Akhani
+readTime: 5 min read
+topics:
+  - Data & Analytics
+# Page copy: "TLS Case Study · Healthcare Data Consolidation · Website Page Copy" (Bilal Faheem,
+# 2026-12-17), in the "Case Study Pack – Healthcare Data Consolidation, TLS" folder
+# (1fs8DYNjr29k5SsuKUCtSWKI9OANEZcKl). Facts from Hemang's source pack only; its guardrails hold:
+# no company, practice, sponsor or vendor named; only Mack named; no numbers beyond 16 and 110.
+source: 1xtFvoq7qVPlLmYN0vmMiGfCLfvz_Eb9akyF6y6ROh_0
+takeaways:
+  - A multi-site eye-care group ran 110 clinics on 16 different practice-management systems, each hard to reach in its own way.
+  - Mack Akhani led a program that put the systems in priority order, brought them into one data warehouse one at a time, and fixed bad data at the source.
+  - Executives, investors and banks gained access to the data, and that helped the group secure funding to acquire more practices.
+blocks:
+  - type: stats
+    heading: At a glance
+    accent: blue
+    items:
+      - value: "16 systems"
+        label: Practice-management systems, several in more than one version.
+      - value: "110 clinics"
+        label: Optometry and ophthalmology, acquired over time.
+      - value: "4 barriers"
+        label: Vendor-managed, locked-in contracts, mixed hosting, API or scraping.
+      # The page copy's "1 warehouse" overflows a stat card at desktop width; "1 model" says the same thing.
+      - value: "1 model"
+        label: One common data model, in a warehouse on Microsoft SQL Server.
+  - type: richtext
+    markdown: |
+      ## The organization
+
+      A private-equity-backed eye-care group growing through acquisitions. It bought optometry and ophthalmology practices and surgery centers across the US, and ran 110 clinics at the time of this work. Mack Akhani led the program as consulting program manager and business analyst, as an employee of the group, from October 2018 to November 2019. This was before True Lean Solutions existed.
+
+      ## The challenge
+  - type: cards
+    columns: 3
+    items:
+      - icon: database
+        title: Every acquisition brought its own software
+        body: Each practice the group acquired arrived with the system it already ran. That added up to 16 different practice-management systems across 110 clinics, several of them in more than one version.
+      - icon: integration
+        title: No two systems could be reached the same way
+        body: "Some systems were managed by their vendors, not by the group. Some were locked into long-term contracts that couldn't be ended. Hosting was mixed: on premises, vendor-hosted and cloud. Some offered an API; others could only be read by web scraping."
+      - icon: chart
+        title: Leadership couldn't see the group as one business
+        body: Without consolidated data, the group couldn't compare clinics or providers, or benchmark performance. It also couldn't give executives, investors and lenders the visibility they needed.
+  - type: steps
+    heading: The approach
+    accent: blue
+    items:
+      - title: Triaged the systems and set a priority order
+        body: All 16 systems went onto one backlog in priority order. They were brought into the warehouse one at a time, not all at once.
+      - title: Built one common data model
+        body: A data warehouse on Microsoft SQL Server became the single place the data lived. ETL pipelines translated each source system's format into the warehouse's common model, so a clinic's numbers meant the same thing whichever system produced them.
+      - title: Fixed data quality at the source
+        body: Data-quality issues were traced back to the system they came from and fixed there. Load peaks were monitored, and issues were resolved as they came up, not saved for a cleanup project later.
+      - title: Brought operations in with finance
+        body: Clinical operational data was consolidated alongside the financial data, so leadership could see how each clinic ran as well as what it earned and spent.
+      - title: Put reporting on top, and a process behind it
+        body: A healthcare BI and performance platform delivered the reporting. A process for acting on the data meant reports fed real decisions and didn't sit unread.
+  - type: richtext
+    markdown: |
+      ## The results
+
+      - **Comparison reports** by expense category, by provider and on other dimensions.
+      - **Benchmarking** across clinics, on a common basis.
+      - **Data that outside parties could use.** Senior executives, investors and banks gained access to the group's financial and operational data. That helped the group secure funding to acquire more practices.
+  - type: callout
+    variant: dark
+    title: The transferable part
+    body: In a roll-up, data integration is part of the acquisition, not an IT project afterward. Every deal adds another system, another contract and another way the data is stored. Plan for the hardest system, not the easiest one. Order the work by what the business needs to see first, and fix bad data where it starts.
+    tag: Healthcare · Data integration · Data warehousing · Multi-site operations
+  - type: richtext
+    markdown: |
+      ## Seeking capabilities?
+
+      Running a multi-site group on more systems than you can count? We make fragmented data work as one source of truth, whatever the source looks like. See our [Data & Analytics](/services/data-analytics/) solution, or [talk to us about your data](/contact/).
+
+      *Work led by Mack Akhani as an employee of a multi-site eye-care group, 2018–2019, before True Lean Solutions existed.*
