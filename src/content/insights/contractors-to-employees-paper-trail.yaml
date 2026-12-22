@@ -1,0 +1,104 @@
+title: Converting Contractors to Employees Without Losing Speed or the Paper Trail
+date: 2026-12-23
+category: case-studies
+excerpt: A fast-growing social platform set up the conversion of four product and program leaders from contractors to employees, with no buyout fees, using a four-form hiring kit and a tracker with an owner at every step.
+author: Ketul Akhani
+readTime: 4 min read
+topics:
+  - Engineering Teams
+# ON HOLD (draft: true) until Mack confirms all four people joined as employees. If he can't,
+# this becomes a short section of the Go engineering page instead. Until then the page says
+# "set up", not "converted", and the four job titles stay off it.
+# Page copy: "TLS case study: contractor-to-employee hiring framework, website page copy" (Hemang,
+# 2026-12-22, supplied as a PDF). Facts from Hemang's source pack only. Guardrails hold: no
+# personal data from the tracker or résumés; no client, vendor or executive named except Mack;
+# cost is only "no vendor buyout fees"; executive roles "defined", never hired.
+draft: true
+takeaways:
+  - A privately funded consumer social platform preparing to launch had a technology organization of 166 people, much of it contractors billed hourly through outside vendors.
+  - It needed to own its core leadership talent and add security and compliance leadership, but had no standard hiring paperwork or approval trail.
+  - Mack Akhani, as interim COO, put in a four-form hiring kit and a conversion tracker that set out the business case first and named an owner for every step.
+  - Conversions for four product and program leaders were set up with no vendor buyout fees, and executive security and compliance roles were defined ahead of launch.
+blocks:
+  - type: stats
+    heading: At a glance
+    accent: blue
+    items:
+      - value: "4 roles"
+        label: Product and program leaders set up to convert from contractors to employees.
+      - value: "$0"
+        label: Vendor buyout fees in each conversion's business case.
+      - value: "4 forms"
+        label: A four-form hiring kit, with three-party sign-off on requisitions.
+      - value: "1 tracker"
+        label: Business case first, a named owner at every step to orientation.
+  - type: richtext
+    markdown: |
+      ## The organization
+
+      A privately funded consumer social platform preparing to launch, with payments and fintech features and a technology organization of 166 people across six countries. Mack Akhani served as interim COO, leading Product, the PMO and HR, in late 2021 and early 2022, before True Lean Solutions existed.
+
+      ## The challenge
+  - type: cards
+    heading: Growth on borrowed talent
+    columns: 3
+    items:
+      - icon: briefcase
+        title: Core roles on vendor billing
+        body: Product and program leaders were contractors billed hourly through outside vendors. That was expensive, and the company didn't own the people running its product.
+      - icon: compliance
+        title: Regulated work ahead
+        body: Payments features meant the platform needed leadership for information security and compliance before launch.
+      - icon: document
+        title: No paper trail
+        body: The company had grown too fast to have standard requisitions, job descriptions, interview records or approvals.
+  - type: steps
+    heading: The approach
+    accent: blue
+    items:
+      - title: A four-form hiring kit
+        body: "Four standard forms covered every hire: a job requisition, a job description, an interview summary and a new hire form. What each one held is set out below."
+      - title: The business case before the paperwork
+        body: "Every conversion started with the numbers: the contractor's current cost, the proposed employee package, and the cost of buying the contract out from the vendor. Only then did the paperwork start."
+      - title: A named owner at every step
+        body: "A single tracker followed each role through one chain: business case, paperwork, HR submission, two executive approvals, offer, acceptance, pre-employment checks, start date, payroll and orientation. Mack owned the paperwork; a second executive owned approvals and offers. Anyone could see where a conversion stood and who had it."
+      - title: Defined the executive roles before recruiting
+        body: The same format was used to define a chief information security officer role (security program, incident response, risk and regulatory alignment) and a chief compliance officer role (an enterprise-wide compliance program, controls testing and board reporting), so the searches could open ahead of launch.
+  - type: cards
+    heading: The four-form hiring kit
+    columns: 2
+    items:
+      - icon: checklist
+        title: Job requisition
+        body: Budget and headcount status, written justification for added headcount, and sign-off from the department head, HR and the owner. No requisition was approved without a job description attached.
+      - icon: document
+        title: Job description
+        body: A fixed format, with a short purpose statement, three to eight duties in order of importance, qualifications and working conditions.
+      - icon: users
+        title: Interview summary
+        body: Nine criteria rated on a 1–5 scale, a written recommendation, and a standard reason code for every candidate not hired.
+      - icon: user
+        title: New hire form
+        body: Status (including contractors converting), pay, schedule, payroll setup and approvals.
+  - type: richtext
+    markdown: |
+      ## The results
+
+      - **Conversions set up for four product and program leaders,** each with a business case and a named owner at every step.
+      - **No vendor buyout fees** in the business case for any of the four conversions.
+      - **A four-form hiring kit and conversion tracker** in place.
+      - **Executive security and compliance roles defined** and ready to recruit.
+  - type: callout
+    variant: dark
+    title: The transferable part
+    body: Decide on the business case first, then make the paperwork fast. A standard kit and one tracker with a named owner at every step let a fast-growing team convert its core people without losing speed or the audit trail.
+    tag: Engineering teams · Hiring · Scaling · Operations
+  - type: richtext
+    markdown: |
+      ## Seeking capabilities?
+
+      Scaling on contractors and ready to make the core of the team your own? We help you build the hiring system behind it.
+
+      [Talk to us about building your team](/contact/)
+
+      *Work led by Mack Akhani as interim COO, 2021–2022, before True Lean Solutions existed.*

@@ -1,0 +1,102 @@
+title: Scaling a Go Platform's Technology Organization From 6 to 166 People in Under Six Months
+date: 2026-12-23
+category: case-studies
+excerpt: Go engineers were scarce worldwide and the launch date wasn't moving. A dedicated interview track, same-day onboarding and a Go Academy cut hiring time from two weeks to three days.
+author: Ketul Akhani
+readTime: 6 min read
+topics:
+  - Engineering Teams
+# Page copy: "TLS case study: Go engineering team build, website page copy" (Hemang, 2026-12-22,
+# supplied as a PDF). Facts from Hemang's source pack plus Mack's own account on the call. Guardrails
+# hold: no client, former firm, staffing vendor, interviewer or new hire named; Mack is the only
+# person named; framed as an engineering team build, not staffing; attributed to Mack before TLS.
+# Open with Mack: teams built (10) vs. at the Kanban cutover (9); which cycle was cut by half;
+# a Go Academy figure; the wording of his two roles in The organization.
+takeaways:
+  - A privately funded consumer social platform preparing to launch was over budget, understaffed and missing deadlines, and its product was built in Go, a skill in short supply worldwide.
+  - Speed was the biggest lever in hiring, but the team had no spare engineers to run interviews.
+  - Mack Akhani, as interim COO, moved interviewing to a dedicated expert track, automated onboarding, and built a Go Academy to train what couldn't be hired.
+  - Hiring time fell from two weeks to three days, about ten Go teams were onboarded in under eight weeks, and the whole technology organization grew from 6 to 166 people in under six months.
+blocks:
+  - type: stats
+    heading: At a glance
+    accent: blue
+    items:
+      - value: "6 → 166"
+        label: People in the whole technology organization, in under six months, across six countries.
+      # The page copy's "2 weeks → 3 days", "~10 Go teams" and "7–10 days" are too wide for a
+      # stat card; the units and the "from" figure move into the labels. No number changes.
+      - value: "3 days"
+        label: Time to hire, down from two weeks, with same-day onboarding in many cases.
+      - value: "~10"
+        label: Go teams assembled and onboarded in under eight weeks.
+      - value: "7–10"
+        label: Days from joining to delivering value.
+  - type: richtext
+    markdown: |
+      ## The organization
+
+      A privately funded consumer social platform preparing to launch, built in Go, with a new investor group and no project or product management structure. Mack Akhani served as interim COO, leading Product, the PMO and HR, while the technology services firm he then ran supplied the vetting, onboarding and training engine. This was 2021–2022, before True Lean Solutions existed.
+
+      ## The challenge
+  - type: cards
+    heading: A scarce skill and a fixed date
+    columns: 3
+    items:
+      - icon: search
+        title: A global shortage
+        body: Skilled Go engineers were hard to find in every market, and large technology companies were competing for the same people.
+      - icon: users
+        title: No one free to interview
+        body: The engineers who could judge Go skills were busy shipping, so every interview pulled them off delivery and slowed hiring down.
+      - icon: clock
+        title: Slow answers lose candidates
+        body: Good candidates waited weeks or months for decisions elsewhere, and the first company to make an offer usually won.
+      - icon: alert
+        title: A project already behind
+        body: The platform was over budget, understaffed and missing deadlines, and the vision, roadmap and tech stack weren't aligned.
+      - icon: compass
+        title: No structure to scale into
+        body: There was no project or product management in place, and no plan for scaling teams back down once the work was done.
+  - type: steps
+    heading: The approach
+    accent: blue
+    items:
+      - title: Moved interviewing onto its own track
+        body: Instead of pulling engineers off delivery, the program brought in a small group of interview consultants, paid by the hour, to screen and interview against the team's own standards. The lead interviewer was a senior Go architect and recognized trainer in the language. Interviews ran in parallel with delivery, so hiring stopped being a bottleneck.
+      - title: Focused every interview on skill
+        body: Interviewers with no project work competing for their attention ran deeper skill assessments than the usual process.
+      - title: Ran hiring as a tracked pipeline
+        body: Interviewing, onboarding and training ran as tickets in the project tracker, with custom workflows and performance measured for each new hire. Every stage was visible, so delays and poor fits showed up fast.
+      - title: Onboarded the same day
+        body: Onboarding was automated as a workflow. As soon as an interview ended, the candidate moved to the next step and was kept informed throughout. In many cases the paperwork was done within hours and the engineer started work on the project the same day as the final interview.
+      - title: Built a Go Academy
+        body: A Go Academy and center of excellence trained engineers from intern to senior level, so every team had the grounding for high-priority work. It also lowered the cost of training each new hire.
+      - title: Organized distributed teams with governance
+        body: Engineers from a global network joined full-time or part-time and were organized into Scrum teams across six countries. Program governance, executive guidance and management of every staffing vendor sat under one leadership structure, which also planned the scale-down as the project neared completion.
+  - type: richtext
+    markdown: |
+      ## The results
+
+      - **Time to hire cut from two weeks to three days,** with same-day onboarding in many cases.
+      - **About ten Go teams assembled and onboarded in under eight weeks.**
+      - **New engineers delivering value within 7–10 days** of joining.
+      - **Setup cycle cut by more than half.**
+      - **The whole technology organization grown from 6 to 166 people in under six months,** across six countries, under a $12M P&L.
+      - **A Go Academy in place,** lowering the cost of training new hires.
+  - type: callout
+    variant: dark
+    title: The transferable part
+    body: When the skill is scarce, speed is the lever, and your busiest engineers can't be the bottleneck. Give interviewing its own expert track, measure every stage, onboard the same day, and train what you can't hire.
+    tag: Engineering teams · Go · Scaling · Distributed teams
+  - type: richtext
+    markdown: |
+      What happened next: the same teams moved from Scrum to Kanban over a single weekend. Read [A Weekend Scrum-to-Kanban Migration Across Nine Teams](https://www.techtranspire.com/insights/weekend-scrum-to-kanban-migration-across-nine-teams/).
+
+      ## Seeking capabilities?
+
+      Scaling engineering in a scarce stack against a fixed date? We help you build the team, the pipeline and the academy behind it.
+
+      [Talk to us about your engineering team](/contact/)
+
+      *Work led by Mack Akhani as interim COO, 2021–2022, before True Lean Solutions existed.*

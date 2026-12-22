@@ -1,0 +1,102 @@
+title: Thirty Practice Websites, Four Templates, One Pipeline
+date: 2026-12-23
+category: case-studies
+excerpt: An eye-care group inherited about 30 practice websites through acquisitions. Acceptance criteria, four templates and one seven-step pipeline turned 30 projects into one program.
+author: Ketul Akhani
+readTime: 5 min read
+topics:
+  - Web & Digital
+# Page copy: "TLS case study: 30-practice website platform upgrade, website page copy" (Hemang,
+# 2026-12-22, supplied as a PDF). Facts from Hemang's source pack (Mack's 2019 project workbook).
+# Guardrails hold: no group, practice, domain, vendor, provider, platform or person named except
+# Mack; no claim that all 30 sites launched and no completion date; no performance, traffic, SEO
+# or speed claims; the count of February payment-link sites is left out until rechecked (12 vs 14).
+# Hero image TLS-WEB-hero-1600x1067.png (Drive 1X4tqE9aSqnwH5QadLFhe5f1cOAAEy0D5) is not public;
+# add cover, thumbnail and coverAlt ("Illustration: many practice websites flowing through one
+# seven-step pipeline into four templates") once the file is in the repo.
+takeaways:
+  - A private-equity-backed eye-care group had inherited about 30 practice websites through acquisitions, on a patchwork of themes, custom builds and hosted platforms.
+  - Certificates expired on different dates, legacy domains needed redirects, and no two sites gave patients the same way to call, book or pay.
+  - "Mack Akhani ran the program as project manager: five acceptance criteria for one theme, four site templates, one seven-step pipeline for every site, and a pilot before five sprints."
+  - The pilot was delivered and approved, network setup was done for all sites, and a patient-financing payment link went live on the first wave of practice sites in two days.
+blocks:
+  - type: stats
+    # "~30 sites" and "4 templates" are too wide for a stat card; the units move into the labels.
+    heading: At a glance
+    accent: blue
+    items:
+      - value: "~30"
+        label: Practice websites in one program, plus the corporate site.
+      - value: "4"
+        label: "Site templates: ophthalmology and optometry, optometry only, surgery centers, corporate."
+      - value: "7"
+        label: Steps in the same pipeline for every site, site map to launch.
+      - value: "2 days"
+        label: Patient-financing payment link added to the first wave of practice sites.
+  - type: richtext
+    markdown: |
+      ## The organization
+
+      A private-equity-backed eye-care practice-management group that acquired optometry and ophthalmology practices and surgery centers across the US. Mack Akhani led this program in 2019 as project manager, as an employee of the group, before True Lean Solutions existed. The team was a lead web developer, a second developer, IT support for network and DNS work, the marketing team and a contact at each practice.
+
+      ## The challenge
+  - type: cards
+    heading: Thirty-plus websites, no standard
+    columns: 3
+    items:
+      - icon: gear
+        title: A patchwork of platforms
+        body: Most sites ran on one shared but aging theme. Others were custom builds, old versions of custom sites, or third-party hosted platforms, some on month-to-month subscriptions.
+      - icon: lock
+        title: Certificates on different clocks
+        body: SSL certificates expired on different dates across every site, and several were due to lapse within weeks of the start.
+      - icon: integration
+        title: Scattered domains
+        body: Several legacy and alternate domains each needed redirecting to the right practice site.
+      - icon: phone
+        title: No common pattern
+        body: There was no shared site map, feature set or standard way to give patients the phone number, email, appointment request or payment options.
+      - icon: user
+        title: Sites without owners
+        body: Domains and hosting sat with assorted outside providers, and some practice contacts were hard to reach.
+  - type: steps
+    heading: The approach
+    accent: blue
+    items:
+      - title: Set the acceptance criteria before choosing a theme
+        body: "Candidate themes were checked against five mandatory criteria: fast load times, easy navigation, quick access to phone, email and appointment request, a hero slider for several messages, and compatibility with the current WordPress version under a durable license."
+      - title: Built four templates, not thirty one-offs
+        body: "Every site fell into one of four categories: ophthalmology and optometry, optometry only, surgery centers (a one-page, informative design), and the corporate site. Each category had a reference practice site for mockups."
+      - title: Ran every site through the same seven steps
+        body: Site map approved by marketing, skeleton site built, site map approved by the practice, content populated, revisions approved, DNS redirects and SSL finalized, then launch. The tracker was set up to compare estimated and actual time for each step.
+      - title: Piloted one site, then planned five sprints
+        body: "A prep phase chose the theme and approved the budget. A one-site pilot set up the network, the process and the video-hosting approach. Five sprints of five to seven sites followed: 30 sites planned over 21 weeks, re-forecast at 22."
+      - title: Estimated the effort per site
+        body: About 1,258 hours across the team, roughly 42 hours per website, with the tracker set up to compare estimated and actual hours.
+      - title: Shipped quick wins in parallel
+        body: A patient-financing payment link went onto the first wave of practice sites on 14–15 February 2019, with more queued. Certificate expiry dates were tracked in one place, for the sites where the team had access.
+      - title: Wrote down what was out of scope
+        body: Sites on a third-party optometry platform, a retail eyewear site, a practice-owned foundation site and one practice outside the rollout were listed as out of scope. Each had a named owner and a next step, and one stalled demo was put on hold on purpose rather than left to drift.
+  - type: richtext
+    markdown: |
+      ## The results
+
+      - **A standard platform and template set** for a 30-site program plus the corporate site, in four categories.
+      - **The pilot completed and approved,** the video-hosting decision implemented, network setup done for all sites, and the first sprint scheduled.
+      - **A patient-financing payment link live on the first wave of practice sites in two days.**
+      - **Certificate expiry dates tracked in one place, where the team had access.**
+      - **Re-forecast at 22 weeks against 21 planned.**
+  - type: callout
+    variant: dark
+    title: The transferable part
+    body: Standardize the pipeline, not just the theme. Write the acceptance criteria before you shop, group sites into a few templates, run every site through the same steps and approvals, and list what is out of scope with an owner for each.
+    tag: Healthcare · Websites · Multi-location operations · Project delivery
+  - type: richtext
+    markdown: |
+      ## Seeking capabilities?
+
+      Running a multi-location group with a website for every location? We help you standardize, template and ship them in sprints.
+
+      [Talk to us about your websites](/contact/)
+
+      *Work led by Mack Akhani as project manager at a multi-site eye-care group, 2019, before True Lean Solutions existed.*
